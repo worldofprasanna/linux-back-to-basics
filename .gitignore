@@ -1,0 +1,5 @@
+solutions/
+tools/data/
+*.local
+.DS_Store
+__pycache__/
