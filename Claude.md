@@ -1,0 +1,181 @@
+# CLAUDE.md — Back to Basics: Linux (10-Day Challenge)
+
+## What we're building
+
+A public GitHub repo containing:
+
+1. **10 Killercoda scenarios** (one per day). Each one starts a real Ubuntu server, silently **breaks it or hides something** in it, and asks a beginner to fix or find it using that day's commands.
+2. **A flag system.** After solving, the learner runs `getflag`, which re-checks the solution and prints a flag unique to their Instagram handle.
+3. **Tools** for the owner (Prasanna) to validate DMed flags and build the leaderboard.
+4. **A static leaderboard site** (GitHub Pages, `docs/` folder) showing the top 10 opted-in players.
+
+The audience is **absolute beginners** on Instagram. The labs should make them *think*, not just copy commands, but every lab must be solvable using only what that day's Reel teaches, plus earlier days.
+
+Read `README.md` for the player-facing view.
+
+---
+
+## Ground rules
+
+- **Before writing any scenario, read Killercoda's official examples** (`github.com/killercoda/scenario-examples`) and creator docs. Confirm the current `index.json` schema, the available `backend.imageid` values (single Ubuntu, and a two-node image for Day 9), and how `background.sh`, `foreground.sh` and `verify.sh` behave. Don't guess the schema. Follow the docs.
+- **Base OS: Ubuntu** (Killercoda's default). Use `apt`. Where Red Hat differs, add a one-line "On RHEL: …" note in `text.md` (e.g. `dnf`, `firewalld`).
+- **Keep it plain bash.** Only use tools available on the image, or install them in `background.sh`. No external services at lab runtime, apart from `apt` if it's truly needed.
+- **Randomise every answer per session** (keys, PIDs, filenames, ports, IPs) so answers can't be shared.
+- **Solvable in 15–20 minutes** by a beginner.
+- **Never commit solutions or secrets.** Solution notes go in `solutions/`, which must be in `.gitignore`. Real submission data never goes in the repo.
+- **Stay in the story.** Every lab is part of "StartupX", where you're the new junior DevOps engineer. Day 10 is the finale and reuses skills from earlier days.
+- Lint all shell scripts with `shellcheck`.
+
+---
+
+## Repo layout
+
+```
+.
+├── README.md
+├── CLAUDE.md
+├── .gitignore                 # solutions/, tools/data/, *.local
+├── structure.json             # optional: group the 10 scenarios into one Killercoda course (check docs)
+├── common/
+│   └── getflag.sh             # source of truth; copied into each scenario (see "Flag system")
+├── day01-filesystem/
+│   ├── index.json
+│   ├── intro.md               # story + "set your handle" instruction
+│   ├── background.sh          # sets up and breaks the environment
+│   ├── foreground.sh          # waits for background.sh to finish, then clears the screen
+│   ├── step1/text.md          # the challenge
+│   ├── step1/verify.sh        # exit 0 = solved
+│   ├── finish.md              # "run getflag and DM the flag"
+│   └── assets/                # optional: files copied into the VM
+├── day02-archives/ … day10-disk-cron/
+├── tools/
+│   ├── flaglib.py             # shared flag computation (must match getflag.sh exactly)
+│   ├── validate.py            # validate a single flag
+│   ├── build_leaderboard.py   # submissions CSV → docs/leaderboard.json
+│   ├── test_flags.sh          # proves bash and Python flags match
+│   └── data/                  # gitignored: submissions.csv lives here locally
+├── docs/                      # GitHub Pages
+│   ├── index.html
+│   ├── style.css
+│   ├── app.js
+│   └── leaderboard.json       # generated, top 10 opted-in only
+└── solutions/                 # gitignored
+```
+
+---
+
+## Scenario contract (applies to every day)
+
+**`background.sh`**
+- Runs as root at session start. Must be idempotent and must never leave the VM half-broken. Wrap risky steps so a failure doesn't block the lab.
+- Installs `getflag` into `/usr/local/bin/getflag` (mode 755).
+- Writes the expected answer or state to `/root/.b2b/expected` (mode 600). `verify.sh` and `getflag` read from there.
+- Writes a ready marker as its last step (e.g. `touch /tmp/.b2b-ready`).
+- Cleans up any temporary files it created. Don't rely on hiding things perfectly: assume a curious learner may find the setup, and that's fine.
+
+**`foreground.sh`**
+- Shows a short "Preparing your StartupX server…" message, waits for the ready marker, then clears the screen and prints a one-line mission reminder.
+
+**`step1/verify.sh`**
+- Checks the **end state**, not the commands typed. Exits 0 if solved, 1 if not. Keep it fast (< 2 s) and with no side effects.
+
+**`getflag`**
+- Reads the handle from `~/handle.txt`. If it's missing, tell the learner how to set it.
+- Re-runs the same check as `verify.sh` (call it, or share the logic). If the check fails, print "Not solved yet" and exit 1.
+- If solved, print the flag in a clear box, plus "DM this to @devops_with_prasanna".
+
+**Text files**
+- Short, friendly, emoji-light. Start with the story in 2–3 sentences, then the goal in one line, then hints in collapsible sections (if Killercoda supports them; otherwise "Hint 1 / Hint 2" at the bottom).
+- Never give the full solution in the lab.
+
+---
+
+## Flag system
+
+```
+flag = "B2B-D" + DD + "-" + first_8_hex( sha256( lower(trim(handle)) + ":" + DD + ":" + SALT ) )
+example: B2B-D04-3f9a1c2e
+```
+
+- `DD` is the two-digit day number. `SALT` is one constant for the whole series, defined in `common/getflag.sh` and in `tools/flaglib.py`.
+- Strip a leading `@` from handles, trim whitespace, and lowercase before hashing.
+- `tools/test_flags.sh` must prove the bash and Python versions give identical output for a set of sample handles and all 10 days.
+- Known trade-off: the salt is public in the repo, so a determined person could forge flags. That's accepted, because it's a community game, not an exam.
+- Killercoda only uploads each scenario's own folder, so copy `common/getflag.sh` into each `dayNN-*/` folder (add a small `tools/sync_common.sh` that does the copy, and run it before each commit). Alternatively, inline it via `background.sh` if the docs show a cleaner way.
+
+---
+
+## The 10 labs
+
+Each lab: the story, what `background.sh` breaks or hides, and what `verify.sh` checks.
+
+| Day | Folder | Story | `background.sh` does | `verify.sh` checks |
+|---|---|---|---|---|
+| 1 | `day01-filesystem` | First day. Your lead asks where the app lives. | Creates `/opt/startupx/` with app files, a config in `/etc/startupx/`, logs in `/var/log/startupx/`. Puts a random release code inside the config. | `~/answer.txt` contains the release code (found with `cd`, `ls`, `cat`, plus learning what `/etc` and `/var/log` are). |
+| 2 | `day02-archives` | Someone deleted the website. Restore from last night's backup. | Creates `/backups/` with 3 `.tar.gz` files named by date (only one is last night's), and removes `/var/www/startupx`. | `/var/www/startupx/index.html` exists and matches the correct backup's checksum. |
+| 3 | `day03-pipes` | We're being hammered. Which IP sent the most requests? | Generates `/var/log/startupx/access.log` (~5,000 lines, random IPs, one clear winner). | `~/answer.txt` = the top IP (via `cut`/`awk`, `sort`, `uniq -c`, `sort -nr`, `head`). |
+| 4 | `day04-find-grep` | An intern leaked a live API key in 1 of 500 config files. | 500 `.conf` files across subfolders, 19 decoy `API_KEY=sk-fake-…` lines, all files backdated 30 days, and one real `sk-live-…` key in a file changed today. | `~/answer.txt` = the real key (needs `find -mtime -1` plus `grep`). |
+| 5 | `day05-permissions` | New dev `priya` can't write to the shared project folder. | Creates users `priya` and `arun` and folder `/srv/project` owned by root with 755. Group `devs` exists but `priya` isn't in it. | `priya` is in `devs`; `/srv/project` is group `devs` with group write; **not** world-writable (no 777); `arun` (not a dev) still can't write. |
+| 6 | `day06-processes` | The server is crawling. Find the hog. | Starts a CPU hog and a memory hog under innocent-looking random names, started by a fake user `cronbot`. | Both hog processes are gone, and `~/answer.txt` = the username that started them (`top`, `ps aux --sort=-%cpu`, `free -h`, `kill`). |
+| 7 | `day07-services` | nginx is down and the site is offline. | Installs nginx, injects a syntax error into a config file, and stops the service. | `nginx -t` passes, `systemctl is-active nginx` = active, `curl -s localhost` returns the StartupX page (`systemctl status`, `journalctl -u nginx`). |
+| 8 | `day08-networking` | The app is running but customers can't reach it. | Runs a small app (`python3 -m http.server` or similar) on a random port. A config file says the app should be on port 8080. Optionally adds a blocking `ufw` rule. | `curl -s localhost:8080` returns the app (find the real port with `ss -tulpn`, fix the config or service, open the firewall). |
+| 9 | `day09-ssh` | You've been given a second server. Passwords are banned. | **Two-node image.** Creates user `deploy` on node 2, plants a flag file in its home directory, and enables password login. | Key-based login from node 1 to `deploy@node2` works, `PasswordAuthentication no` is active on node 2, and `~/answer.txt` = the contents of the flag file (`ssh-keygen`, `ssh-copy-id`, `sshd_config`, `systemctl restart ssh`). |
+| 10 | `day10-disk-cron` | FINALE: production is down, the disk is full. | Fills the disk (`fallocate`) with a huge rotated log in a nested path, plus a few old `.log` files. The app fails to write. | Disk usage under a threshold; the app is writable again; an executable `/usr/local/bin/cleanup.sh` exists; a crontab entry runs it every 5 minutes (`df -h`, `du -sh`, `crontab -e`). |
+
+For each lab, also write `solutions/dayNN.md` (gitignored) containing the intended solution, the one-liner for the next day's 10-second recap Reel, and common mistakes.
+
+---
+
+## Leaderboard
+
+**Input** (local and private): `tools/data/submissions.csv`
+
+```
+timestamp_ist,handle,day,flag,opt_in,nickname
+2026-12-04T21:14:00+05:30,priya_dev,4,B2B-D04-3f9a1c2e,yes,
+```
+
+**`tools/validate.py`**
+- `validate.py <handle> <day> <flag>` → prints VALID or INVALID.
+- `validate.py --file tools/data/submissions.csv` → marks each row and reports invalid rows.
+
+**`tools/build_leaderboard.py`**
+- Uses only valid rows. Keeps the first valid submission per handle per day.
+- Scoring: 10 points per solved day, plus 5 bonus points for the first 10 valid flags of that day (by timestamp). Ties are broken by the earliest timestamp of the player's latest solve.
+- **Privacy rules (must enforce):**
+  - only include players with `opt_in = yes`
+  - show the nickname if one is set, otherwise the handle
+  - output only the **top 10**, plus aggregate counts: total players, total finishers (all 10 days), solves per day
+  - never output flags, timestamps finer than the date, or anyone who isn't opted in
+- Writes `docs/leaderboard.json`, e.g. `{ "updated": "...", "top10": [...], "stats": {...}, "finishers": [...] }`. `finishers` lists opted-in people who completed all 10 days, for the Finishers' Wall.
+- Support removal: a `tools/data/removed.txt` list of handles that are always excluded.
+
+**`docs/` site**
+- Static HTML, CSS and vanilla JS. No build step, no frameworks.
+- Fetches `leaderboard.json` and renders:
+  - a top-10 table (rank, name, points, streak shown as 10 dots)
+  - a "Solves per day" bar
+  - the Finishers' Wall
+- Dark, terminal-style look (monospace, green or amber accent), mobile-first (most visitors come from Instagram), and a footer linking to `@devops_with_prasanna` with a short privacy note.
+- Enable via GitHub Pages → "Deploy from branch: main /docs".
+
+---
+
+## Build order
+
+1. Scaffold the repo, `.gitignore`, `common/getflag.sh`, `tools/flaglib.py`, and `tools/test_flags.sh`. Make the flag test pass.
+2. Build **Day 4 first** (its spec is the most complete). Then test it on Killercoda as a learner: fail the check, solve it, run `getflag`, and validate the flag with `tools/validate.py`.
+3. Build Days 1, 2, 3 and 5 (the first batch to record), then 6–10.
+4. Build the leaderboard tools, then the `docs/` site, using a fake `submissions.csv` of 30 players.
+5. Add `structure.json` to group the days into one Killercoda course, if supported.
+
+## Definition of done (per lab)
+
+- [ ] `shellcheck` is clean
+- [ ] A fresh session is ready in under 60 seconds
+- [ ] `verify.sh` fails before the fix and passes after it
+- [ ] `getflag` refuses before the fix and prints a flag after it
+- [ ] The flag validates with `tools/validate.py`
+- [ ] Two fresh sessions give different answers (randomised)
+- [ ] It's solvable using only commands taught so far
+- [ ] `solutions/dayNN.md` is written (and not committed)
