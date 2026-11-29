@@ -1,0 +1,30 @@
+{
+  "title": "Day 4: The Leaked Key (find + grep)",
+  "description": "An intern leaked a live API key in 1 of 500 config files. Find it.",
+  "details": {
+    "intro": {
+      "text": "intro.md",
+      "foreground": "foreground.sh",
+      "background": "background.sh"
+    },
+    "steps": [
+      {
+        "title": "Find the live API key",
+        "text": "step1/text.md",
+        "verify": "step1/verify.sh"
+      }
+    ],
+    "finish": {
+      "text": "finish.md"
+    },
+    "assets": {
+      "host01": [
+        {"file": "getflag.sh", "target": "/root/.b2b/", "chmod": "+x"},
+        {"file": "check.sh", "target": "/root/.b2b/", "chmod": "+x"}
+      ]
+    }
+  },
+  "backend": {
+    "imageid": "ubuntu"
+  }
+}
