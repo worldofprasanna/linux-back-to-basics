@@ -115,7 +115,7 @@
   function renderTable(top) {
     var body = $("top10");
     if (!top.length) {
-      body.innerHTML = '<tr class="empty"><td colspan="4">No one on the board yet. DM your flag with YES to be the first!</td></tr>';
+      body.innerHTML = '<tr class="empty"><td colspan="4">No one on the board yet. DM your flag to be the first!</td></tr>';
       lastPoints = {};
       return;
     }

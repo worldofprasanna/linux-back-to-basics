@@ -58,9 +58,10 @@ Live leaderboard: **https://back-to-basics.ezyinfra.dev/linux-leaderboard**
 - 🔥 Finish all 10 days to join the **Finishers' Wall**
 
 **Privacy**
-- The leaderboard is **opt-in**. When you DM your flag, add `YES` to be shown, or `NICK: yourname` to show a nickname instead. You get an automatic reply confirming your flag.
+- When you DM your first flag, you're **added to the leaderboard** under your handle. You get an automatic reply confirming your flag, with a link to the board.
+- Don't want to be shown? Send `HIDE` (with your flag or on its own) to stay off the board. Your solves still count, and `YES` puts you back on. Send `NICK: yourname` to show a nickname instead of your handle.
 - Only the **top 10** are shown publicly, along with the total number of finishers. No full ranking, no one shown at the bottom.
-- I only store your handle, which days you solved and when, and your opt-in choice. No email or phone number.
+- I only store your handle, which days you solved and when, and whether you chose to hide. No email or phone number.
 - DM `REMOVE` at any time to delete your data and be taken off the board.
 - All submission data is deleted 30 days after the series ends.
 

@@ -9,7 +9,7 @@ CREATE TABLE IF NOT EXISTS submissions (
 
 CREATE TABLE IF NOT EXISTS players (
   handle   TEXT PRIMARY KEY,
-  opt_in   INTEGER NOT NULL DEFAULT 0,
+  opt_in   INTEGER NOT NULL DEFAULT 1,  -- 0 after the player sends HIDE
   nickname TEXT
 );
 
