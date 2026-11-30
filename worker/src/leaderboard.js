@@ -3,26 +3,25 @@
 // never anyone in `removed`.
 export const DAYS = 10;
 const POINTS_PER_DAY = 10;
-const BONUS = 5;
-const BONUS_SLOTS = 10;
+const EARLY_POINTS = 15;
+// Day 1's Reel goes live at 10:00 IST on 2 Dec 2026, then one day per day at the same time.
+// Solving within the first 3 hours (10:00-13:00 IST on that day's launch date) earns EARLY_POINTS.
+const DAY1_LAUNCH_MS = Date.parse("2026-12-02T10:00:00+05:30");
+const DAY_MS = 24 * 60 * 60 * 1000;
+const EARLY_WINDOW_MS = 3 * 60 * 60 * 1000;
+
+function pointsFor(day, ts) {
+  const launch = DAY1_LAUNCH_MS + (day - 1) * DAY_MS;
+  const t = Date.parse(ts);
+  return t >= launch && t < launch + EARLY_WINDOW_MS ? EARLY_POINTS : POINTS_PER_DAY;
+}
 
 // rows: [{handle, day, ts}] (one per handle/day, ts = ISO UTC), removed handles already excluded.
 export function score(rows) {
-  const byDay = new Map();
-  for (const r of rows) {
-    if (!byDay.has(r.day)) byDay.set(r.day, []);
-    byDay.get(r.day).push(r);
-  }
-  const bonus = new Set();
-  for (const list of byDay.values()) {
-    list.sort((a, b) => (a.ts < b.ts ? -1 : a.ts > b.ts ? 1 : 0));
-    for (const r of list.slice(0, BONUS_SLOTS)) bonus.add(`${r.handle}:${r.day}`);
-  }
-
   const totals = new Map();
   for (const r of rows) {
     const t = totals.get(r.handle) ?? { handle: r.handle, points: 0, days: [], lastTs: "" };
-    t.points += POINTS_PER_DAY + (bonus.has(`${r.handle}:${r.day}`) ? BONUS : 0);
+    t.points += pointsFor(r.day, r.ts);
     t.days.push(r.day);
     if (r.ts > t.lastTs) t.lastTs = r.ts;
     totals.set(r.handle, t);
@@ -30,7 +29,7 @@ export function score(rows) {
   const ranked = [...totals.values()].sort(
     (a, b) => b.points - a.points || (a.lastTs < b.lastTs ? -1 : a.lastTs > b.lastTs ? 1 : 0),
   );
-  return { ranked, bonus };
+  return { ranked };
 }
 
 // players: Map handle -> {opt_in, nickname}
