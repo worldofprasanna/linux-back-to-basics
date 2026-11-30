@@ -8,6 +8,8 @@ Get your flag:
 getflag
 ```
 
-DM the flag to **@devops_with_prasanna** on Instagram before midnight IST.
+DM the flag to **@devops_with_prasanna** on Instagram before 10 AM IST the next day.
+
+Check the leaderboard: https://learn.ezyinfra.dev/linux-leaderboard
 
 Tomorrow: the new dev can't write to the shared folder. See you on Day 5.
