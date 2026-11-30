@@ -1,5 +1,82 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Back to Basics: Linux Leaderboard</title>
-<style>body{background:#0b0f0b;color:#33ff66;font-family:ui-monospace,Menlo,monospace;padding:2rem 1rem;max-width:40rem;margin:auto}a{color:#ffb000}</style>
-</head><body><h1>$ back-to-basics --linux</h1><p>Leaderboard coming soon. Follow <a href="https://instagram.com/devops_with_prasanna">@devops_with_prasanna</a>.</p></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Back to Basics: Linux · Leaderboard</title>
+  <meta name="description" content="Live leaderboard for the Back to Basics: Linux 10-day challenge by @devops_with_prasanna.">
+  <meta name="theme-color" content="#1e1b4b">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐧</text></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="bg" aria-hidden="true"><span></span><span></span><span></span></div>
+
+  <header class="hero">
+    <div class="hero-glow" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="wrap hero-inner">
+      <div class="topbar">
+        <span class="brand">ezyinfra<span>.dev</span></span>
+        <span class="live" id="live" role="status"><i></i><span id="live-text">Connecting…</span></span>
+      </div>
+      <p class="eyebrow">Back to Basics · Linux</p>
+      <h1>10-Day Linux Challenge</h1>
+      <p class="sub">10 days · 10 broken servers · one leaderboard. You're the new junior DevOps engineer at <b>StartupX</b>.</p>
+      <p class="prompt"><span>$</span> getflag <em class="cursor"></em></p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="leader card" id="leader">
+      <div class="leader-icon" id="leader-icon">⏳</div>
+      <div>
+        <p class="label">Current leader</p>
+        <h2 id="leader-name">No leader yet</h2>
+        <p class="muted" id="leader-meta">Solve a lab, run <code>getflag</code> and DM your flag to take the lead.</p>
+      </div>
+    </section>
+
+    <section class="stats">
+      <div class="stat card s-green"><p class="label">Players</p><p class="num" id="st-players">0</p></div>
+      <div class="stat card s-blue"><p class="label">Total solves</p><p class="num" id="st-solves">0</p></div>
+      <div class="stat card s-purple"><p class="label">Finishers</p><p class="num" id="st-finishers">0</p></div>
+    </section>
+
+    <section>
+      <h3>Top 10 <span class="hint">· 10 points per day, +5 for the first 10 flags of the day</span></h3>
+      <div class="card table-card">
+        <table>
+          <thead><tr><th>#</th><th>Name</th><th class="hide-sm">Days</th><th class="right">Points</th></tr></thead>
+          <tbody id="top10"><tr class="empty"><td colspan="4">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h3>Solves per day</h3>
+      <div class="card bars" id="bars"></div>
+    </section>
+
+    <section>
+      <h3>🏁 Finishers' Wall <span class="hint">· solved all 10 days</span></h3>
+      <div class="card wall" id="wall"><p class="muted">No finishers yet. Will you be the first?</p></div>
+    </section>
+
+    <section>
+      <h3>How to get on the board</h3>
+      <ol class="steps">
+        <li class="card"><b>1</b><span>Watch the day's Reel and open the lab.</span></li>
+        <li class="card"><b>2</b><span>Fix the broken server, then run <code>getflag</code>.</span></li>
+        <li class="card"><b>3</b><span>DM the flag + <code>YES</code> (or <code>NICK: name</code>) to <a href="https://instagram.com/devops_with_prasanna" target="_blank" rel="noopener">@devops_with_prasanna</a>.</span></li>
+      </ol>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    <p>Made by <a href="https://instagram.com/devops_with_prasanna" target="_blank" rel="noopener">@devops_with_prasanna</a> · <a href="https://ezyinfra.dev" target="_blank" rel="noopener">ezyinfra.dev</a></p>
+    <p class="muted">Privacy: only players who opted in are shown, top 10 only. No flags or exact times are published. DM <code>REMOVE</code> any time to delete your data.</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

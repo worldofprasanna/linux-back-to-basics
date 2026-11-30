@@ -153,7 +153,7 @@ Submissions arrive automatically: Instagram DM → Prasanna's DM app → webhook
 **Scoring** (`worker/src/leaderboard.js`)
 - 10 points per solved day, plus 5 bonus points for the first 10 valid flags of that day (by timestamp). Ties are broken by the earliest timestamp of the player's latest solve.
 
-**`GET /linux-leaderboard/leaderboard.json`** (computed live from D1, cached 60 s)
+**`GET /linux-leaderboard/leaderboard.json`** (computed live from D1, edge-cached 10 s)
 - `{ "updated": "<date>", "top10": [{rank, name, points, days}], "stats": {total_players, total_finishers, solves_per_day}, "finishers": [...] }`. `finishers` lists opted-in people who completed all 10 days, for the Finishers' Wall.
 - **Privacy rules (must enforce):**
   - only include players who opted in
@@ -172,7 +172,8 @@ Submissions arrive automatically: Instagram DM → Prasanna's DM app → webhook
   - a top-10 table (rank, name, points, streak shown as 10 dots)
   - a "Solves per day" bar
   - the Finishers' Wall
-- Dark, terminal-style look (monospace, green or amber accent), mobile-first (most visitors come from Instagram), and a footer linking to `@devops_with_prasanna` with a short privacy note.
+- Polls `leaderboard.json` every 10 s (paused while the tab is hidden) and animates changes, with a "Live · updated hh:mm:ss" indicator.
+- Light look: white background, colourful gradient hero, soft animated background, cards with subtle motion (respects `prefers-reduced-motion`). Mobile-first (most visitors come from Instagram). Footer links to `@devops_with_prasanna` with a short privacy note.
 - Enable via GitHub Pages → "Deploy from branch: main /docs".
 
 ---
