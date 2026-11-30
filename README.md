@@ -11,8 +11,8 @@ No install. No account needed. Just a browser.
 
 ## 🎮 How to play
 
-1. **Watch the day's Reel** on Instagram.
-2. **Comment the keyword** (e.g. `LINUX4`) → you'll get the lab link by DM.
+1. **Watch the day's Reel** on Instagram that will be released at 10 AM daily.
+2. **First Comment will be the link to playground** - Grab that link
 3. **Open the lab** on Killercoda. You get a real Ubuntu server in your browser.
 4. **Set your handle** first (instructions are in the lab):
    ```bash
@@ -23,7 +23,7 @@ No install. No account needed. Just a browser.
    ```bash
    getflag
    ```
-7. **DM the flag** to [@devops_with_prasanna](https://instagram.com/devops_with_prasanna) before midnight IST.
+7. **DM the flag** to [@devops_with_prasanna](https://instagram.com/devops_with_prasanna) before 10 AM IST next day.
 
 Every flag is unique to your handle, so you can't copy a friend's. 😉
 
@@ -50,7 +50,7 @@ Labs open in order. Each one is built to take 15–20 minutes.
 
 ## 🏆 Leaderboard
 
-Live leaderboard: **https://learn.worldofprasanna.dev/linux-leaderboard**
+Live leaderboard: **https://learn.ezyinfra.dev/linux-leaderboard**
 
 **Scoring**
 - ✅ 10 points for each day solved
@@ -63,13 +63,6 @@ Live leaderboard: **https://learn.worldofprasanna.dev/linux-leaderboard**
 - I only store your handle, the day and the flag. No email or phone number.
 - DM `REMOVE` at any time to be taken off the board.
 - All submission data is deleted 30 days after the series ends.
-
----
-
-## 🧰 Want to practise more?
-
-- [Killercoda Ubuntu playground](https://killercoda.com/playgrounds) — free, empty Linux server
-- [OverTheWire: Bandit](https://overthewire.org/wargames/bandit/) — a great next step after Day 10
 
 ---
 
