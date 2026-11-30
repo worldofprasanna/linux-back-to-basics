@@ -1,4 +1,5 @@
-// Renders leaderboard.json (served by the Worker) and refreshes it every 10 s.
+// Types the "how to get a flag" commands in the hero, then renders leaderboard.json
+// (served by the Worker) and refreshes it every 10 s.
 (function () {
   "use strict";
 
@@ -35,6 +36,72 @@
       el.textContent = Math.round(from + (target - from) * (1 - Math.pow(1 - t, 3)));
       if (t < 1) requestAnimationFrame(step);
     })(start);
+  }
+
+  // Hero terminal: type each command a character at a time, show the flag, pause, repeat.
+  // Each line is a list of [text, class] parts so the handle can be highlighted.
+  var SCRIPT = [
+    { parts: [["echo \""], ["your_insta_id", "mark"], ["\" > ~/handle.txt"]] },
+    { parts: [["# solve the problem 🛠️", "cm"]], pause: 1400 },
+    { parts: [["getflag"]] },
+    { out: "🚩 B2B-D04-3f9a1c2e" }
+  ];
+  var CURSOR = '<em class="cursor"></em>';
+
+  function lineHtml(line, chars) {
+    if (line.out) return '<span class="out">' + esc(line.out) + "</span>";
+    var html = '<span class="ps">$</span> ';
+    line.parts.forEach(function (p) {
+      var shown = Array.from(p[0]).slice(0, Math.max(0, chars)); // Array.from keeps emoji whole
+      chars -= Array.from(p[0]).length;
+      if (!shown.length) return;
+      var text = esc(shown.join(""));
+      html += p[1] === "mark" ? "<mark>" + text + "</mark>" : p[1] ? '<span class="' + p[1] + '">' + text + "</span>" : text;
+    });
+    return html;
+  }
+
+  function lineLength(line) {
+    return line.parts.reduce(function (n, p) { return n + Array.from(p[0]).length; }, 0);
+  }
+
+  function typeHero() {
+    var el = $("typer");
+    if (!el) return;
+    var done = [];
+    var show = function (current) {
+      el.innerHTML = done.concat([current]).map(function (h) { return "<div>" + h + "</div>"; }).join("");
+    };
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      done = SCRIPT.map(function (l) { return lineHtml(l, Infinity); });
+      show('<span class="ps">$</span> ' + CURSOR);
+      return;
+    }
+    var i = 0;
+    var chars = 0;
+    (function tick() {
+      if (i === SCRIPT.length) {
+        show('<span class="ps">$</span> ' + CURSOR);
+        i = 0;
+        done = [];
+        return setTimeout(tick, 3500);
+      }
+      var line = SCRIPT[i];
+      if (line.out) {
+        done.push(lineHtml(line));
+        i++;
+        return setTimeout(tick, 400);
+      }
+      show(lineHtml(line, chars) + CURSOR);
+      if (chars < lineLength(line)) {
+        chars++;
+        return setTimeout(tick, 45 + Math.random() * 70);
+      }
+      done.push(lineHtml(line, chars));
+      chars = 0;
+      i++;
+      setTimeout(tick, line.pause || 600);
+    })();
   }
 
   function renderLeader(top) {
@@ -146,5 +213,6 @@
   document.addEventListener("visibilitychange", function () {
     if (document.hidden) stop(); else start();
   });
+  typeHero();
   start();
 })();
