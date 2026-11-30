@@ -153,7 +153,7 @@ Submissions arrive automatically: Instagram DM → Prasanna's DM app → webhook
 - Keeps the first valid submission per handle per day (webhook retries are idempotent). Uses the DM `timestamp` for scoring. Flags themselves are not stored.
 
 **Scoring** (`worker/src/leaderboard.js`)
-- 10 points per solved day, plus 5 bonus points for the first 10 valid flags of that day (by timestamp). Ties are broken by the earliest timestamp of the player's latest solve.
+- 15 points for a day solved within 3 hours of its release (10:00–13:00 IST on its launch date; Day 1 launches 2026-12-02, one day per day after that), 10 points otherwise (by DM timestamp). Ties are broken by the earliest timestamp of the player's latest solve.
 
 **`GET /linux-leaderboard/leaderboard.json`** (computed live from D1, edge-cached 10 s)
 - `{ "updated": "<date>", "top10": [{rank, name, points, days}], "stats": {total_players, total_finishers, solves_per_day}, "finishers": [...] }`. `finishers` lists opted-in (not hidden) people who completed all 10 days, for the Finishers' Wall.

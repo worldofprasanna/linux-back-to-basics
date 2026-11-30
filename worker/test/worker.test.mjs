@@ -108,19 +108,22 @@ test("players are shown by default; HIDE removes them, nickname, no flags or tim
   assert.ok(!text.includes("shy") && !text.includes("B2B-") && !text.includes("T15:"));
 });
 
-test("scoring: bonus for first 10 per day, ties broken by earliest latest solve", async () => {
+test("scoring: 15 points within 10:00-13:00 IST on the launch day, 10 after; ties by earliest latest solve", async () => {
   const env = newEnv();
-  for (let i = 0; i < 11; i++) {
-    const h = `p${String(i).padStart(2, "0")}`;
-    await dm(env, h, `${await flag(h, 1)} YES`, `2026-12-01T10:${String(i).padStart(2, "0")}:00Z`);
-  }
+  // Day 1 launches 2026-12-02 10:00 IST, Day 3 launches 2026-12-04 10:00 IST.
+  const subs = [
+    ["early", 1, "2026-12-02T10:00:00+05:30"], // window opens: 15
+    ["edge", 1, "2026-12-02T12:59:59+05:30"], // last second of the window: 15
+    ["late", 1, "2026-12-02T13:00:00+05:30"], // window closed: 10
+    ["nextday", 1, "2026-12-03T11:00:00+05:30"], // inside 10-13 but not Day 1's launch date: 10
+    ["d3early", 3, "2026-12-04T11:30:00+05:30"], // Day 3's own window: 15
+    ["d3prev", 3, "2026-12-03T11:30:00+05:30"], // before Day 3 launched: 10
+  ];
+  for (const [h, d, ts] of subs) await dm(env, h, await flag(h, d), ts);
   const b = await board(env);
-  assert.equal(b.top10.length, 10);
-  assert.equal(b.top10[0].name, "p00");
-  assert.equal(b.top10[0].points, 15);
-  assert.equal(b.top10[9].name, "p09");
-  const p10 = env.DB.sql.prepare("SELECT COUNT(*) AS n FROM submissions WHERE handle='p10'").get().n;
-  assert.equal(p10, 1); // recorded, scores 10, just outside the top 10
+  const pts = Object.fromEntries(b.top10.map((p) => [p.name, p.points]));
+  assert.deepEqual(pts, { early: 15, edge: 15, d3early: 15, late: 10, nextday: 10, d3prev: 10 });
+  assert.deepEqual(b.top10.slice(0, 3).map((p) => p.name), ["early", "edge", "d3early"]);
 });
 
 test("finishers wall lists opted-in players with all 10 days", async () => {

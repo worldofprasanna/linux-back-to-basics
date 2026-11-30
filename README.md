@@ -53,8 +53,8 @@ Labs open in order. Each one is built to take 15–20 minutes.
 Live leaderboard: **https://back-to-basics.ezyinfra.dev/linux-leaderboard**
 
 **Scoring**
-- ✅ 10 points for each day solved
-- ⚡ +5 bonus for the first 10 correct flags of each day
+- ⚡ 15 points if you solve a day within 3 hours of its release (10 AM – 1 PM IST, the same day)
+- ✅ 10 points for solving it any time after that
 - 🔥 Finish all 10 days to join the **Finishers' Wall**
 
 **Privacy**
