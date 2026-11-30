@@ -50,7 +50,7 @@ Labs open in order. Each one is built to take 15–20 minutes.
 
 ## 🏆 Leaderboard
 
-Live leaderboard: **https://learn.ezyinfra.dev/linux-leaderboard**
+Live leaderboard: **https://back-to-basics.ezyinfra.dev/linux-leaderboard**
 
 **Scoring**
 - ✅ 10 points for each day solved

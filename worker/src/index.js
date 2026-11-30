@@ -1,4 +1,4 @@
-// Leaderboard Worker for learn.ezyinfra.dev/linux-leaderboard
+// Leaderboard Worker for back-to-basics.ezyinfra.dev/linux-leaderboard
 //
 //   POST /linux-leaderboard/webhook          DM webhook (header X-Webhook-Secret)
 //        in:  {"username": "...", "message": "...", "timestamp": "..."}
@@ -8,7 +8,7 @@
 import { flag, normalize } from "./flag.js";
 import { DAYS, buildLeaderboard, score } from "./leaderboard.js";
 
-const BOARD_URL = "https://learn.ezyinfra.dev/linux-leaderboard";
+const BOARD_URL = "https://back-to-basics.ezyinfra.dev/linux-leaderboard";
 const FLAG_RE = /\bB2B-D(\d{2})-([0-9a-f]{8})\b/i;
 const NICK_RE = /\bNICK\s*:\s*(.*)$/im;
 const NICK_OK = /^[A-Za-z0-9 _.-]{1,20}$/;

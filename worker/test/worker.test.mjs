@@ -24,7 +24,7 @@ function fakeD1() {
 
 function post(env, body, secret = SECRET) {
   return worker.fetch(
-    new Request("https://learn.ezyinfra.dev/linux-leaderboard/webhook", {
+    new Request("https://back-to-basics.ezyinfra.dev/linux-leaderboard/webhook", {
       method: "POST",
       headers: { "Content-Type": "application/json", "X-Webhook-Secret": secret },
       body: typeof body === "string" ? body : JSON.stringify(body),
@@ -37,7 +37,7 @@ const dm = async (env, username, message, timestamp = "2026-12-04T21:14:00+05:30
   (await post(env, { username, message, timestamp })).json();
 
 const board = async (env) =>
-  (await worker.fetch(new Request("https://learn.ezyinfra.dev/linux-leaderboard/leaderboard.json"), env)).json();
+  (await worker.fetch(new Request("https://back-to-basics.ezyinfra.dev/linux-leaderboard/leaderboard.json"), env)).json();
 
 const newEnv = () => ({ DB: fakeD1(), WEBHOOK_SECRET: SECRET });
 

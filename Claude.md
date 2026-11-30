@@ -66,7 +66,7 @@ Read `README.md` for the player-facing view.
 │   ├── schema.sql
 │   ├── src/{index,flag,leaderboard}.js
 │   └── test/worker.test.mjs   # node --test, no dependencies
-├── docs/                      # GitHub Pages (CNAME = learn.ezyinfra.dev; site served at /linux-leaderboard)
+├── docs/                      # GitHub Pages (CNAME = back-to-basics.ezyinfra.dev; site served at /linux-leaderboard)
 │   ├── CNAME
 │   └── linux-leaderboard/     # the site; fetch leaderboard.json with a relative path
 │       ├── index.html
@@ -143,7 +143,7 @@ For each lab, also write `solutions/dayNN.md` (gitignored) containing the intend
 
 Submissions arrive automatically: Instagram DM → Prasanna's DM app → webhook → **Cloudflare Worker** (`worker/`) → D1. The Worker replies in the webhook response.
 
-**Webhook** `POST https://learn.ezyinfra.dev/linux-leaderboard/webhook`
+**Webhook** `POST https://back-to-basics.ezyinfra.dev/linux-leaderboard/webhook`
 - Auth: header `X-Webhook-Secret` must equal the Worker secret `WEBHOOK_SECRET` (constant-time compare).
 - In: `{"username": "...", "message": "...", "timestamp": "..."}`. Out: `{"reply": "...", "username": "<same as request>", "timestamp": "<reply time>"}`. An empty `reply` means "not a game message, don't send anything".
 - The handle is the DM username (never text in the message). The message may contain a flag, `YES` (opt in), `NICK: name` (opt in with nickname, 1–20 chars of `A-Za-z0-9 _.-`), or be exactly `REMOVE` (delete the player's data).

@@ -4,10 +4,10 @@ compatibility_date = "2025-11-01"
 workers_dev = false
 
 # Only these two paths go to the Worker; everything else stays on GitHub Pages.
-# Needs the "learn" DNS record to be proxied (orange cloud).
+# Needs the "back-to-basics" DNS record to be proxied (orange cloud).
 routes = [
-  { pattern = "learn.ezyinfra.dev/linux-leaderboard/webhook", zone_name = "ezyinfra.dev" },
-  { pattern = "learn.ezyinfra.dev/linux-leaderboard/leaderboard.json", zone_name = "ezyinfra.dev" },
+  { pattern = "back-to-basics.ezyinfra.dev/linux-leaderboard/webhook", zone_name = "ezyinfra.dev" },
+  { pattern = "back-to-basics.ezyinfra.dev/linux-leaderboard/leaderboard.json", zone_name = "ezyinfra.dev" },
 ]
 
 [[d1_databases]]

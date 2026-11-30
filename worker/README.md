@@ -1,6 +1,6 @@
 # Leaderboard Worker
 
-DM webhook and live `leaderboard.json` for https://learn.ezyinfra.dev/linux-leaderboard.
+DM webhook and live `leaderboard.json` for https://back-to-basics.ezyinfra.dev/linux-leaderboard.
 Contract: see "Leaderboard" in `../CLAUDE.md`.
 
 ## Deploy (once)
@@ -14,7 +14,7 @@ npx wrangler secret put WEBHOOK_SECRET            # same value your DM app sends
 npx wrangler deploy
 ```
 
-The `learn` DNS record must be **proxied** (orange cloud) for the routes to work.
+The `back-to-basics` DNS record must be **proxied** (orange cloud) for the routes to work.
 
 ## Test
 
