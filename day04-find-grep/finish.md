@@ -9,5 +9,6 @@ getflag
 ```
 
 DM the flag to **@devops_with_prasanna** on Instagram before midnight IST.
+Add `YES` to show on the leaderboard, or `NICK: yourname` to use a nickname, e.g. `B2B-D04-1a2b3c4d YES`.
 
 Tomorrow: the new dev can't write to the shared folder. See you on Day 5.
