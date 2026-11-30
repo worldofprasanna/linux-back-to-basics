@@ -59,14 +59,16 @@ Read `README.md` for the player-facing view.
 ├── tools/
 │   ├── flaglib.py             # shared flag computation (must match getflag.sh exactly)
 │   ├── validate.py            # validate a single flag
-│   ├── build_leaderboard.py   # submissions CSV → docs/leaderboard.json
+│   ├── build_leaderboard.py   # submissions CSV → docs/linux-leaderboard/leaderboard.json
 │   ├── test_flags.sh          # proves bash and Python flags match
 │   └── data/                  # gitignored: submissions.csv lives here locally
-├── docs/                      # GitHub Pages
-│   ├── index.html
-│   ├── style.css
-│   ├── app.js
-│   └── leaderboard.json       # generated, top 10 opted-in only
+├── docs/                      # GitHub Pages (CNAME = learn.ezyinfra.dev; site served at /linux-leaderboard)
+│   ├── CNAME
+│   └── linux-leaderboard/     # the site; fetch leaderboard.json with a relative path
+│       ├── index.html
+│       ├── style.css
+│       ├── app.js
+│       └── leaderboard.json   # generated, top 10 opted-in only
 └── solutions/                 # gitignored
 ```
 
@@ -155,10 +157,10 @@ timestamp_ist,handle,day,flag,opt_in,nickname
   - show the nickname if one is set, otherwise the handle
   - output only the **top 10**, plus aggregate counts: total players, total finishers (all 10 days), solves per day
   - never output flags, timestamps finer than the date, or anyone who isn't opted in
-- Writes `docs/leaderboard.json`, e.g. `{ "updated": "...", "top10": [...], "stats": {...}, "finishers": [...] }`. `finishers` lists opted-in people who completed all 10 days, for the Finishers' Wall.
+- Writes `docs/linux-leaderboard/leaderboard.json`, e.g. `{ "updated": "...", "top10": [...], "stats": {...}, "finishers": [...] }`. `finishers` lists opted-in people who completed all 10 days, for the Finishers' Wall.
 - Support removal: a `tools/data/removed.txt` list of handles that are always excluded.
 
-**`docs/` site**
+**`docs/linux-leaderboard/` site**
 - Static HTML, CSS and vanilla JS. No build step, no frameworks.
 - Fetches `leaderboard.json` and renders:
   - a top-10 table (rank, name, points, streak shown as 10 dots)
