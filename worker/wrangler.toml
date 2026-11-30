@@ -13,6 +13,6 @@ routes = [
 [[d1_databases]]
 binding = "DB"
 database_name = "linux-leaderboard"
-database_id = "REPLACE_WITH_ID_FROM_wrangler_d1_create"
+database_id = "a716c91b-17fb-43c8-99ee-78d5b6f74a38"
 
 # Secret (not in this file): npx wrangler secret put WEBHOOK_SECRET

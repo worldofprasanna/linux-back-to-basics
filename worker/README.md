@@ -8,7 +8,7 @@ Contract: see "Leaderboard" in `../CLAUDE.md`.
 ```bash
 cd worker
 npx wrangler login
-npx wrangler d1 create linux-leaderboard          # copy database_id into wrangler.toml
+npx wrangler d1 create linux-leaderboard          # already created; id is in wrangler.toml
 npx wrangler d1 execute linux-leaderboard --remote --file schema.sql
 npx wrangler secret put WEBHOOK_SECRET            # same value your DM app sends in X-Webhook-Secret
 npx wrangler deploy
