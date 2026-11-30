@@ -16,7 +16,7 @@
   <div class="bg" aria-hidden="true"><span></span><span></span><span></span></div>
 
   <header class="hero">
-    <img class="hero-photo" src="assets/header.jpeg" alt="" width="783" height="391">
+    <img class="hero-photo" src="assets/header.webp" alt="" width="1792" height="1024">
     <div class="wrap hero-inner">
       <div class="topbar">
         <a href="https://ezyinfra.dev" target="_blank" rel="noopener"><img class="logo" src="assets/ezyinfra-dark.png" alt="EzyInfra" width="134" height="34"></a>
@@ -25,7 +25,10 @@
       <p class="kicker">Back to Basics: Linux</p>
       <h1>10-Day Linux Challenge</h1>
       <p class="sub">10 days. 10 broken servers. You're the new junior DevOps engineer at <b>StartupX</b>.</p>
-      <p class="prompt"><span>$</span> getflag <em class="cursor"></em></p>
+      <div class="typer">
+        <p class="sr-only">Set your Instagram handle with echo, solve the problem, then run getflag to get your flag.</p>
+        <div id="typer" aria-hidden="true"><div><span class="ps">$</span> getflag <em class="cursor"></em></div></div>
+      </div>
       <div class="hero-actions">
         <a class="btn solid" href="about.html">How to play</a>
         <a class="btn" href="https://instagram.com/devops_with_prasanna" target="_blank" rel="noopener">
@@ -47,9 +50,9 @@
     </section>
 
     <section class="stats">
-      <div class="stat card s-green"><p class="label">Players</p><p class="num" id="st-players">0</p></div>
-      <div class="stat card s-blue"><p class="label">Total solves</p><p class="num" id="st-solves">0</p></div>
-      <div class="stat card s-purple"><p class="label">Finishers</p><p class="num" id="st-finishers">0</p></div>
+      <div class="stat card tint t-violet"><p class="label">Players</p><p class="num" id="st-players">0</p></div>
+      <div class="stat card tint t-magenta"><p class="label">Total solves</p><p class="num" id="st-solves">0</p></div>
+      <div class="stat card tint t-cyan"><p class="label">Finishers</p><p class="num" id="st-finishers">0</p></div>
     </section>
 
     <section>
@@ -83,7 +86,7 @@
 
   <footer class="wrap">
     <a class="foot-logo" href="https://ezyinfra.dev" target="_blank" rel="noopener"><img src="assets/ezyinfra.png" alt="EzyInfra" width="110" height="28"></a>
-    <p>Made by <a href="https://instagram.com/devops_with_prasanna" target="_blank" rel="noopener">@devops_with_prasanna</a> · <a href="https://ezyinfra.dev" target="_blank" rel="noopener">ezyinfra.dev</a></p>
+    <p>Made with <span class="heart" role="img" aria-label="love">❤️</span> by <a href="https://instagram.com/devops_with_prasanna" target="_blank" rel="noopener">@devops_with_prasanna</a> · <a href="https://ezyinfra.dev" target="_blank" rel="noopener">ezyinfra.dev</a></p>
     <p class="muted">Privacy: only players who opted in are shown, top 10 only. No flags or exact times are published. DM <code>REMOVE</code> any time to delete your data.</p>
   </footer>
 
