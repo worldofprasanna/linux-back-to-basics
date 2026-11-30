@@ -5,24 +5,34 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Back to Basics: Linux · Leaderboard</title>
   <meta name="description" content="Live leaderboard for the Back to Basics: Linux 10-day challenge by @devops_with_prasanna.">
-  <meta name="theme-color" content="#1e1b4b">
+  <meta name="theme-color" content="#1a1040">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐧</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..800&family=Geist+Mono:wght@400..600&display=swap">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <div class="bg" aria-hidden="true"><span></span><span></span><span></span></div>
 
   <header class="hero">
-    <div class="hero-glow" aria-hidden="true"><i></i><i></i><i></i></div>
+    <img class="hero-photo" src="assets/header.jpeg" alt="" width="783" height="391">
     <div class="wrap hero-inner">
       <div class="topbar">
-        <span class="brand">ezyinfra<span>.dev</span></span>
+        <a href="https://ezyinfra.dev" target="_blank" rel="noopener"><img class="logo" src="assets/ezyinfra-dark.png" alt="EzyInfra" width="134" height="34"></a>
         <span class="live" id="live" role="status"><i></i><span id="live-text">Connecting…</span></span>
       </div>
-      <p class="eyebrow">Back to Basics · Linux</p>
+      <p class="kicker">Back to Basics: Linux</p>
       <h1>10-Day Linux Challenge</h1>
-      <p class="sub">10 days · 10 broken servers · one leaderboard. You're the new junior DevOps engineer at <b>StartupX</b>.</p>
+      <p class="sub">10 days. 10 broken servers. You're the new junior DevOps engineer at <b>StartupX</b>.</p>
       <p class="prompt"><span>$</span> getflag <em class="cursor"></em></p>
+      <div class="hero-actions">
+        <a class="btn solid" href="about.html">How to play</a>
+        <a class="btn" href="https://instagram.com/devops_with_prasanna" target="_blank" rel="noopener">
+          <svg class="ig" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor"/></svg>
+          @devops_with_prasanna
+        </a>
+      </div>
     </div>
   </header>
 
@@ -62,17 +72,17 @@
       <div class="card wall" id="wall"><p class="muted">No finishers yet. Will you be the first?</p></div>
     </section>
 
-    <section>
-      <h3>How to get on the board</h3>
-      <ol class="steps">
-        <li class="card"><b>1</b><span>Watch the day's Reel and open the lab.</span></li>
-        <li class="card"><b>2</b><span>Fix the broken server, then run <code>getflag</code>.</span></li>
-        <li class="card"><b>3</b><span>DM the flag + <code>YES</code> (or <code>NICK: name</code>) to <a href="https://instagram.com/devops_with_prasanna" target="_blank" rel="noopener">@devops_with_prasanna</a>.</span></li>
-      </ol>
+    <section class="card newhere">
+      <div>
+        <p>New here?</p>
+        <p class="muted">See the story and the 4 steps to get on the board.</p>
+      </div>
+      <a class="btn grad" href="about.html">How to play</a>
     </section>
   </main>
 
   <footer class="wrap">
+    <a class="foot-logo" href="https://ezyinfra.dev" target="_blank" rel="noopener"><img src="assets/ezyinfra.png" alt="EzyInfra" width="110" height="28"></a>
     <p>Made by <a href="https://instagram.com/devops_with_prasanna" target="_blank" rel="noopener">@devops_with_prasanna</a> · <a href="https://ezyinfra.dev" target="_blank" rel="noopener">ezyinfra.dev</a></p>
     <p class="muted">Privacy: only players who opted in are shown, top 10 only. No flags or exact times are published. DM <code>REMOVE</code> any time to delete your data.</p>
   </footer>
