@@ -7,7 +7,7 @@ A public GitHub repo containing:
 1. **10 Killercoda scenarios** (one per day). Each one starts a real Ubuntu server, silently **breaks it or hides something** in it, and asks a beginner to fix or find it using that day's commands.
 2. **A flag system.** After solving, the learner runs `getflag`, which re-checks the solution and prints a flag unique to their Instagram handle.
 3. **Tools** for the owner (Prasanna) to validate DMed flags and build the leaderboard.
-4. **A static leaderboard site** (GitHub Pages, `docs/` folder) showing the top 10 opted-in players.
+4. **A static leaderboard site** (GitHub Pages, `docs/` folder) showing the top 10 players (everyone who submits is shown unless they send `HIDE`).
 
 The audience is **absolute beginners** on Instagram. The labs should make them *think*, not just copy commands, but every lab must be solvable using only what that day's Reel teaches, plus earlier days.
 
@@ -146,17 +146,19 @@ Submissions arrive automatically: Instagram DM → Prasanna's DM app → webhook
 **Webhook** `POST https://back-to-basics.ezyinfra.dev/linux-leaderboard/webhook`
 - Auth: header `X-Webhook-Secret` must equal the Worker secret `WEBHOOK_SECRET` (constant-time compare).
 - In: `{"username": "...", "message": "...", "timestamp": "..."}`. Out: `{"reply": "...", "username": "<same as request>", "timestamp": "<reply time>"}`. An empty `reply` means "not a game message, don't send anything".
-- The handle is the DM username (never text in the message). The message may contain a flag, `YES` (opt in), `NICK: name` (opt in with nickname, 1–20 chars of `A-Za-z0-9 _.-`), or be exactly `REMOVE` (delete the player's data).
-- `YES` / `NICK:` / `REMOVE` without a flag only act for players who already submitted a flag; other DMs get an empty reply.
+- The handle is the DM username (never text in the message). The message may contain a flag, `HIDE` (opt out of the board; wins over `YES`/`NICK:`), `YES` (opt back in), `NICK: name` (opt in with nickname, 1–20 chars of `A-Za-z0-9 _.-`), or be exactly `REMOVE` (delete the player's data).
+- **Players are opted in by default** when their first valid flag arrives. The first reply tells them how to set a nickname or `HIDE`. `HIDE` persists across later flags until `YES` or `NICK:`.
+- Every flag reply includes the player's points and the leaderboard link.
+- `YES` / `NICK:` / `HIDE` / `REMOVE` without a flag only act for players who already submitted a flag; other DMs get an empty reply.
 - Keeps the first valid submission per handle per day (webhook retries are idempotent). Uses the DM `timestamp` for scoring. Flags themselves are not stored.
 
 **Scoring** (`worker/src/leaderboard.js`)
 - 10 points per solved day, plus 5 bonus points for the first 10 valid flags of that day (by timestamp). Ties are broken by the earliest timestamp of the player's latest solve.
 
 **`GET /linux-leaderboard/leaderboard.json`** (computed live from D1, edge-cached 10 s)
-- `{ "updated": "<date>", "top10": [{rank, name, points, days}], "stats": {total_players, total_finishers, solves_per_day}, "finishers": [...] }`. `finishers` lists opted-in people who completed all 10 days, for the Finishers' Wall.
+- `{ "updated": "<date>", "top10": [{rank, name, points, days}], "stats": {total_players, total_finishers, solves_per_day}, "finishers": [...] }`. `finishers` lists opted-in (not hidden) people who completed all 10 days, for the Finishers' Wall.
 - **Privacy rules (must enforce):**
-  - only include players who opted in
+  - only include opted-in players (default for everyone; excludes those who sent `HIDE`)
   - show the nickname if one is set, otherwise the handle
   - output only the **top 10**, plus aggregate counts: total players, total finishers (all 10 days), solves per day
   - never output flags, timestamps finer than the date, or anyone who isn't opted in

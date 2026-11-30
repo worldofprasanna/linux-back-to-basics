@@ -76,9 +76,10 @@ export async function handleMessage(db, handle, message, ts) {
     return "Done. Your data has been deleted and you're off the leaderboard. DM a flag any time to rejoin.";
   }
 
-  // Opt-in / nickname, from "YES" or "NICK: name" anywhere in the message.
+  // New players are on the leaderboard by default. "HIDE" opts out, "YES" or
+  // "NICK: name" (anywhere in the message) opts back in. HIDE wins if both are sent.
   const notes = [];
-  let optIn = known ? known.opt_in : 0;
+  let optIn = known ? known.opt_in : 1;
   let nickname = known ? known.nickname : null;
   const nick = NICK_RE.exec(text);
   if (nick) {
@@ -92,6 +93,7 @@ export async function handleMessage(db, handle, message, ts) {
   } else if (/\byes\b/i.test(text)) {
     optIn = 1;
   }
+  if (/\bhide\b/i.test(text)) optIn = 0;
 
   const m = FLAG_RE.exec(text);
   if (!m) {
@@ -103,8 +105,9 @@ export async function handleMessage(db, handle, message, ts) {
   const day = Number(m[1]);
   if (day < 1 || day > DAYS || m[0].toLowerCase() !== (await flag(handle, day)).toLowerCase()) {
     return (
-      `❌ That flag isn't valid for @${handle}. Make sure ~/handle.txt in the lab contains exactly ` +
-      "your Instagram handle, run getflag again, and send the new flag."
+      `❌ That flag isn't valid for @${handle}. It was probably made with a different handle. ` +
+      `Run these two commands in the lab, then send the new flag:\n\n` +
+      `echo "${handle}" > ~/handle.txt\ngetflag`
     );
   }
 
@@ -114,7 +117,9 @@ export async function handleMessage(db, handle, message, ts) {
     .run();
   await savePlayer(db, handle, optIn, nickname);
   const head = res.meta.changes ? `✅ Day ${day} solved, nice work!` : `👍 Day ${day} was already counted.`;
-  return [head, ...notes, await standing(db, handle)].join(" ");
+  const parts = [head, ...notes, await standing(db, handle)];
+  if (!known && optIn) parts.push("Reply NICK: yourname to use a nickname, or HIDE to stay off the leaderboard.");
+  return parts.join(" ");
 }
 
 async function savePlayer(db, handle, optIn, nickname) {
@@ -134,10 +139,12 @@ async function standing(db, handle) {
   if (!me) return "";
   const solved = `You have ${me.points} points (${me.days.length}/${DAYS} days).`;
   if (!players.get(handle)?.opt_in) {
-    return `${solved} Reply YES to show on the leaderboard, or NICK: yourname to use a nickname.`;
+    return `${solved} You're hidden from the leaderboard, reply YES to show. Leaderboard: ${BOARD_URL}`;
   }
   const rank = ranked.filter((p) => players.get(p.handle)?.opt_in).indexOf(me) + 1;
-  return rank <= 10 ? `${solved} You're #${rank} on ${BOARD_URL}` : `${solved} Leaderboard: ${BOARD_URL}`;
+  return rank <= 10
+    ? `${solved} You're #${rank} on the leaderboard 🏆 ${BOARD_URL}`
+    : `${solved} See the leaderboard: ${BOARD_URL}`;
 }
 
 async function load(db) {

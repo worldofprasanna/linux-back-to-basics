@@ -60,6 +60,9 @@ b2b_main() {
   printf '  |\n  |      %s\n  |\n' "$flag"
   printf '  |  DM this to @devops_with_prasanna\n'
   printf '  +----------------------------------------+\n\n'
+  printf '  Made for @%s. Wrong handle? Run these two commands:\n\n' "$(b2b_normalize "$handle")"
+  printf '    echo "your_instagram_handle" > ~/handle.txt\n'
+  printf '    getflag\n\n'
 }
 
 # Run only when executed, not when sourced (tools/test_flags.sh sources this).

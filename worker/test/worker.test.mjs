@@ -56,11 +56,13 @@ test("rejects bad JSON and missing username", async () => {
 test("valid flag is recorded and replied to in the expected shape", async () => {
   const env = newEnv();
   const f = await flag("priya_dev", 4);
-  const res = await dm(env, "Priya_Dev", `${f} YES`);
+  const res = await dm(env, "Priya_Dev", f);
   assert.equal(res.username, "Priya_Dev");
   assert.ok(!Number.isNaN(Date.parse(res.timestamp)));
   assert.match(res.reply, /Day 4 solved/);
-  assert.match(res.reply, /#1/);
+  assert.match(res.reply, /#1 on the leaderboard/);
+  assert.match(res.reply, /https:\/\/back-to-basics\.ezyinfra\.dev\/linux-leaderboard/);
+  assert.match(res.reply, /HIDE/);
   const row = env.DB.sql.prepare("SELECT * FROM submissions").get();
   assert.deepEqual({ ...row }, { handle: "priya_dev", day: 4, ts: "2026-12-04T15:44:00.000Z" });
 });
@@ -71,6 +73,7 @@ test("duplicate (webhook retry) is counted once", async () => {
   await dm(env, "arun", f);
   const again = await dm(env, "arun", f);
   assert.match(again.reply, /already counted/);
+  assert.doesNotMatch(again.reply, /HIDE/); // opt-out hint only on the first flag
   assert.equal(env.DB.sql.prepare("SELECT COUNT(*) AS n FROM submissions").get().n, 1);
 });
 
@@ -78,6 +81,7 @@ test("someone else's flag is rejected", async () => {
   const env = newEnv();
   const res = await dm(env, "mallory", await flag("priya_dev", 4));
   assert.match(res.reply, /isn't valid for @mallory/);
+  assert.match(res.reply, /echo "mallory" > ~\/handle\.txt\ngetflag/);
   assert.equal(env.DB.sql.prepare("SELECT COUNT(*) AS n FROM submissions").get().n, 0);
 });
 
@@ -85,19 +89,21 @@ test("ordinary DMs from strangers get an empty reply", async () => {
   const env = newEnv();
   assert.equal((await dm(env, "fan", "yes love your reels")).reply, "");
   assert.equal((await dm(env, "fan", "remove")).reply, "");
+  assert.equal((await dm(env, "fan", "hide")).reply, "");
   assert.equal(env.DB.sql.prepare("SELECT COUNT(*) AS n FROM players").get().n, 0);
 });
 
-test("leaderboard only shows opted-in players, nickname, no flags or timestamps", async () => {
+test("players are shown by default; HIDE removes them, nickname, no flags or timestamps", async () => {
   const env = newEnv();
-  await dm(env, "shy", await flag("shy", 1));
+  await dm(env, "shy", `${await flag("shy", 1)} HIDE`);
   await dm(env, "loud", `${await flag("loud", 1)} NICK: Loud One`);
   await dm(env, "plain", `${await flag("plain", 1)}`);
-  await dm(env, "plain", "YES");
+  await dm(env, "later", `${await flag("later", 1)}`);
+  assert.match((await dm(env, "later", "hide")).reply, /hidden from the leaderboard.*linux-leaderboard/);
   const b = await board(env);
   assert.deepEqual(b.top10.map((p) => p.name), ["Loud One", "plain"]);
-  assert.equal(b.stats.total_players, 3);
-  assert.equal(b.stats.solves_per_day[0].solves, 3);
+  assert.equal(b.stats.total_players, 4);
+  assert.equal(b.stats.solves_per_day[0].solves, 4);
   const text = JSON.stringify(b);
   assert.ok(!text.includes("shy") && !text.includes("B2B-") && !text.includes("T15:"));
 });
@@ -127,7 +133,7 @@ test("finishers wall lists opted-in players with all 10 days", async () => {
 
 test("REMOVE deletes a player's data; removed table bans a handle", async () => {
   const env = newEnv();
-  await dm(env, "gone", `${await flag("gone", 3)} YES`);
+  await dm(env, "gone", await flag("gone", 3));
   assert.match((await dm(env, "gone", "REMOVE")).reply, /deleted/);
   assert.equal(env.DB.sql.prepare("SELECT COUNT(*) AS n FROM submissions").get().n, 0);
   env.DB.sql.exec("INSERT INTO removed VALUES ('banned')");
@@ -140,5 +146,15 @@ test("bad nickname is refused but the flag still counts", async () => {
   const res = await dm(env, "nick", `${await flag("nick", 5)} NICK: <script>alert(1)</script>`);
   assert.match(res.reply, /Day 5 solved/);
   assert.match(res.reply, /Nicknames can be/);
+  assert.deepEqual((await board(env)).top10.map((p) => p.name), ["nick"]);
+});
+
+test("HIDE sticks across later flags until YES", async () => {
+  const env = newEnv();
+  await dm(env, "ghost", `${await flag("ghost", 1)} hide`);
+  const res = await dm(env, "ghost", await flag("ghost", 2));
+  assert.match(res.reply, /Day 2 solved.*hidden from the leaderboard, reply YES/);
   assert.equal((await board(env)).top10.length, 0);
+  assert.match((await dm(env, "ghost", "yes")).reply, /#1 on the leaderboard/);
+  assert.deepEqual((await board(env)).top10.map((p) => p.name), ["ghost"]);
 });
