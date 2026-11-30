@@ -50,7 +50,7 @@ Labs open in order. Each one is built to take 15–20 minutes.
 
 ## 🏆 Leaderboard
 
-Live leaderboard: **https://learn.ezyinfra.dev/linux-leaderboard**
+Live leaderboard: **https://back-to-basics.ezyinfra.dev/linux-leaderboard**
 
 **Scoring**
 - ✅ 10 points for each day solved
@@ -58,10 +58,10 @@ Live leaderboard: **https://learn.ezyinfra.dev/linux-leaderboard**
 - 🔥 Finish all 10 days to join the **Finishers' Wall**
 
 **Privacy**
-- The leaderboard is **opt-in**. When you DM your flag, add `YES` to be shown, or `NICK: yourname` to show a nickname instead.
+- The leaderboard is **opt-in**. When you DM your flag, add `YES` to be shown, or `NICK: yourname` to show a nickname instead. You get an automatic reply confirming your flag.
 - Only the **top 10** are shown publicly, along with the total number of finishers. No full ranking, no one shown at the bottom.
-- I only store your handle, the day and the flag. No email or phone number.
-- DM `REMOVE` at any time to be taken off the board.
+- I only store your handle, which days you solved and when, and your opt-in choice. No email or phone number.
+- DM `REMOVE` at any time to delete your data and be taken off the board.
 - All submission data is deleted 30 days after the series ends.
 
 ---
@@ -83,7 +83,8 @@ Repo layout:
 ├── ...
 ├── day10-disk-cron/
 ├── common/getflag.sh        # installed into every lab as /usr/local/bin/getflag
-├── tools/                   # validate flags, build the leaderboard
+├── tools/                   # flag library and checks
+├── worker/                  # Cloudflare Worker: DM webhook + live leaderboard
 ├── docs/                    # GitHub Pages leaderboard site
 └── CLAUDE.md                # build instructions for coding agents
 ```

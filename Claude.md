@@ -59,14 +59,19 @@ Read `README.md` for the player-facing view.
 ├── tools/
 │   ├── flaglib.py             # shared flag computation (must match getflag.sh exactly)
 │   ├── validate.py            # validate a single flag
-│   ├── build_leaderboard.py   # submissions CSV → docs/leaderboard.json
-│   ├── test_flags.sh          # proves bash and Python flags match
-│   └── data/                  # gitignored: submissions.csv lives here locally
-├── docs/                      # GitHub Pages
-│   ├── index.html
-│   ├── style.css
-│   ├── app.js
-│   └── leaderboard.json       # generated, top 10 opted-in only
+│   ├── test_flags.sh          # proves bash, Python and JS flags match
+│   └── data/                  # gitignored: any local exports of submission data
+├── worker/                    # Cloudflare Worker: DM webhook + live leaderboard.json (D1)
+│   ├── wrangler.toml
+│   ├── schema.sql
+│   ├── src/{index,flag,leaderboard}.js
+│   └── test/worker.test.mjs   # node --test, no dependencies
+├── docs/                      # GitHub Pages (CNAME = back-to-basics.ezyinfra.dev; site served at /linux-leaderboard)
+│   ├── CNAME
+│   └── linux-leaderboard/     # the site; fetch leaderboard.json with a relative path
+│       ├── index.html
+│       ├── style.css
+│       └── app.js             # fetches leaderboard.json (served by the Worker, not a file)
 └── solutions/                 # gitignored
 ```
 
@@ -105,9 +110,9 @@ flag = "B2B-D" + DD + "-" + first_8_hex( sha256( lower(trim(handle)) + ":" + DD 
 example: B2B-D04-3f9a1c2e
 ```
 
-- `DD` is the two-digit day number. `SALT` is one constant for the whole series, defined in `common/getflag.sh` and in `tools/flaglib.py`.
+- `DD` is the two-digit day number. `SALT` is one constant for the whole series, defined in `common/getflag.sh`, `tools/flaglib.py` and `worker/src/flag.js`.
 - Strip a leading `@` from handles, trim whitespace, and lowercase before hashing.
-- `tools/test_flags.sh` must prove the bash and Python versions give identical output for a set of sample handles and all 10 days.
+- `tools/test_flags.sh` must prove the bash, Python and JS versions give identical output for a set of sample handles and all 10 days.
 - Known trade-off: the salt is public in the repo, so a determined person could forge flags. That's accepted, because it's a community game, not an exam.
 - Killercoda only uploads each scenario's own folder, so copy `common/getflag.sh` into each `dayNN-*/` folder (add a small `tools/sync_common.sh` that does the copy, and run it before each commit). Alternatively, inline it via `background.sh` if the docs show a cleaner way.
 
@@ -136,29 +141,32 @@ For each lab, also write `solutions/dayNN.md` (gitignored) containing the intend
 
 ## Leaderboard
 
-**Input** (local and private): `tools/data/submissions.csv`
+Submissions arrive automatically: Instagram DM → Prasanna's DM app → webhook → **Cloudflare Worker** (`worker/`) → D1. The Worker replies in the webhook response.
 
-```
-timestamp_ist,handle,day,flag,opt_in,nickname
-2026-12-04T21:14:00+05:30,priya_dev,4,B2B-D04-3f9a1c2e,yes,
-```
+**Webhook** `POST https://back-to-basics.ezyinfra.dev/linux-leaderboard/webhook`
+- Auth: header `X-Webhook-Secret` must equal the Worker secret `WEBHOOK_SECRET` (constant-time compare).
+- In: `{"username": "...", "message": "...", "timestamp": "..."}`. Out: `{"reply": "...", "username": "<same as request>", "timestamp": "<reply time>"}`. An empty `reply` means "not a game message, don't send anything".
+- The handle is the DM username (never text in the message). The message may contain a flag, `YES` (opt in), `NICK: name` (opt in with nickname, 1–20 chars of `A-Za-z0-9 _.-`), or be exactly `REMOVE` (delete the player's data).
+- `YES` / `NICK:` / `REMOVE` without a flag only act for players who already submitted a flag; other DMs get an empty reply.
+- Keeps the first valid submission per handle per day (webhook retries are idempotent). Uses the DM `timestamp` for scoring. Flags themselves are not stored.
 
-**`tools/validate.py`**
-- `validate.py <handle> <day> <flag>` → prints VALID or INVALID.
-- `validate.py --file tools/data/submissions.csv` → marks each row and reports invalid rows.
+**Scoring** (`worker/src/leaderboard.js`)
+- 10 points per solved day, plus 5 bonus points for the first 10 valid flags of that day (by timestamp). Ties are broken by the earliest timestamp of the player's latest solve.
 
-**`tools/build_leaderboard.py`**
-- Uses only valid rows. Keeps the first valid submission per handle per day.
-- Scoring: 10 points per solved day, plus 5 bonus points for the first 10 valid flags of that day (by timestamp). Ties are broken by the earliest timestamp of the player's latest solve.
+**`GET /linux-leaderboard/leaderboard.json`** (computed live from D1, cached 60 s)
+- `{ "updated": "<date>", "top10": [{rank, name, points, days}], "stats": {total_players, total_finishers, solves_per_day}, "finishers": [...] }`. `finishers` lists opted-in people who completed all 10 days, for the Finishers' Wall.
 - **Privacy rules (must enforce):**
-  - only include players with `opt_in = yes`
+  - only include players who opted in
   - show the nickname if one is set, otherwise the handle
   - output only the **top 10**, plus aggregate counts: total players, total finishers (all 10 days), solves per day
   - never output flags, timestamps finer than the date, or anyone who isn't opted in
-- Writes `docs/leaderboard.json`, e.g. `{ "updated": "...", "top10": [...], "stats": {...}, "finishers": [...] }`. `finishers` lists opted-in people who completed all 10 days, for the Finishers' Wall.
-- Support removal: a `tools/data/removed.txt` list of handles that are always excluded.
+- Admin ban list: the D1 `removed` table. Handles in it are ignored everywhere.
 
-**`docs/` site**
+**`tools/validate.py`** (manual checks)
+- `validate.py <handle> <day> <flag>` → prints VALID or INVALID.
+- `validate.py --file some.csv` → checks a CSV with `handle,day,flag` columns.
+
+**`docs/linux-leaderboard/` site**
 - Static HTML, CSS and vanilla JS. No build step, no frameworks.
 - Fetches `leaderboard.json` and renders:
   - a top-10 table (rank, name, points, streak shown as 10 dots)
@@ -174,7 +182,7 @@ timestamp_ist,handle,day,flag,opt_in,nickname
 1. Scaffold the repo, `.gitignore`, `common/getflag.sh`, `tools/flaglib.py`, and `tools/test_flags.sh`. Make the flag test pass.
 2. Build **Day 4 first** (its spec is the most complete). Then test it on Killercoda as a learner: fail the check, solve it, run `getflag`, and validate the flag with `tools/validate.py`.
 3. Build Days 1, 2, 3 and 5 (the first batch to record), then 6–10.
-4. Build the leaderboard tools, then the `docs/` site, using a fake `submissions.csv` of 30 players.
+4. Build the leaderboard Worker, then the `docs/` site (test it against a Worker seeded with ~30 fake players).
 5. Add `structure.json` to group the days into one Killercoda course, if supported.
 
 ## Definition of done (per lab)

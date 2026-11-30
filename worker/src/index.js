@@ -1,0 +1,159 @@
+// Leaderboard Worker for back-to-basics.ezyinfra.dev/linux-leaderboard
+//
+//   POST /linux-leaderboard/webhook          DM webhook (header X-Webhook-Secret)
+//        in:  {"username": "...", "message": "...", "timestamp": "..."}
+//        out: {"reply": "...", "username": "...", "timestamp": "..."}
+//        An empty reply means "not a game message, don't answer".
+//   GET  /linux-leaderboard/leaderboard.json public, privacy-filtered leaderboard
+import { flag, normalize } from "./flag.js";
+import { DAYS, buildLeaderboard, score } from "./leaderboard.js";
+
+const BOARD_URL = "https://back-to-basics.ezyinfra.dev/linux-leaderboard";
+const FLAG_RE = /\bB2B-D(\d{2})-([0-9a-f]{8})\b/i;
+const NICK_RE = /\bNICK\s*:\s*(.*)$/im;
+const NICK_OK = /^[A-Za-z0-9 _.-]{1,20}$/;
+
+export default {
+  async fetch(request, env) {
+    const { pathname } = new URL(request.url);
+    if (pathname === "/linux-leaderboard/webhook") {
+      if (request.method !== "POST") return json({ error: "method not allowed" }, 405);
+      return webhook(request, env);
+    }
+    if (pathname === "/linux-leaderboard/leaderboard.json") {
+      const { rows, players } = await load(env.DB);
+      return json(buildLeaderboard(rows, players), 200, { "Cache-Control": "public, max-age=60" });
+    }
+    return fetch(request); // anything else: pass through to GitHub Pages
+  },
+};
+
+async function webhook(request, env) {
+  if (!env.WEBHOOK_SECRET) return json({ error: "server not configured" }, 500);
+  if (!(await safeEqual(request.headers.get("X-Webhook-Secret") ?? "", env.WEBHOOK_SECRET))) {
+    return json({ error: "unauthorized" }, 401);
+  }
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return json({ error: "invalid JSON" }, 400);
+  }
+  const username = typeof body?.username === "string" ? body.username : "";
+  const message = typeof body?.message === "string" ? body.message : "";
+  const handle = normalize(username);
+  if (!handle) return json({ error: "username is required" }, 400);
+
+  const reply = await handleMessage(env.DB, handle, message, toIso(body.timestamp));
+  return json({ reply, username, timestamp: new Date().toISOString() });
+}
+
+// Returns the reply text ("" = stay silent).
+export async function handleMessage(db, handle, message, ts) {
+  if (await db.prepare("SELECT 1 FROM removed WHERE handle = ?").bind(handle).first()) return "";
+
+  const text = message.trim();
+  const known = await db.prepare("SELECT opt_in, nickname FROM players WHERE handle = ?").bind(handle).first();
+
+  if (/^remove$/i.test(text)) {
+    if (!known) return "";
+    await db.batch([
+      db.prepare("DELETE FROM submissions WHERE handle = ?").bind(handle),
+      db.prepare("DELETE FROM players WHERE handle = ?").bind(handle),
+    ]);
+    return "Done. Your data has been deleted and you're off the leaderboard. DM a flag any time to rejoin.";
+  }
+
+  // Opt-in / nickname, from "YES" or "NICK: name" anywhere in the message.
+  const notes = [];
+  let optIn = known ? known.opt_in : 0;
+  let nickname = known ? known.nickname : null;
+  const nick = NICK_RE.exec(text);
+  if (nick) {
+    const n = nick[1].trim();
+    if (NICK_OK.test(n)) {
+      optIn = 1;
+      nickname = n;
+    } else {
+      notes.push("Nicknames can be up to 20 letters, numbers, spaces, _ . or -. Send NICK: yourname to try again.");
+    }
+  } else if (/\byes\b/i.test(text)) {
+    optIn = 1;
+  }
+
+  const m = FLAG_RE.exec(text);
+  if (!m) {
+    if (!known || (optIn === known.opt_in && nickname === known.nickname && !notes.length)) return "";
+    await savePlayer(db, handle, optIn, nickname);
+    return [notes.join(" ") || "Saved.", await standing(db, handle)].join(" ");
+  }
+
+  const day = Number(m[1]);
+  if (day < 1 || day > DAYS || m[0].toLowerCase() !== (await flag(handle, day)).toLowerCase()) {
+    return (
+      `❌ That flag isn't valid for @${handle}. Make sure ~/handle.txt in the lab contains exactly ` +
+      "your Instagram handle, run getflag again, and send the new flag."
+    );
+  }
+
+  const res = await db
+    .prepare("INSERT OR IGNORE INTO submissions (handle, day, ts) VALUES (?, ?, ?)")
+    .bind(handle, day, ts)
+    .run();
+  await savePlayer(db, handle, optIn, nickname);
+  const head = res.meta.changes ? `✅ Day ${day} solved, nice work!` : `👍 Day ${day} was already counted.`;
+  return [head, ...notes, await standing(db, handle)].join(" ");
+}
+
+async function savePlayer(db, handle, optIn, nickname) {
+  await db
+    .prepare(
+      "INSERT INTO players (handle, opt_in, nickname) VALUES (?, ?, ?) " +
+        "ON CONFLICT(handle) DO UPDATE SET opt_in = excluded.opt_in, nickname = excluded.nickname",
+    )
+    .bind(handle, optIn, nickname)
+    .run();
+}
+
+async function standing(db, handle) {
+  const { rows, players } = await load(db);
+  const { ranked } = score(rows);
+  const me = ranked.find((p) => p.handle === handle);
+  if (!me) return "";
+  const solved = `You have ${me.points} points (${me.days.length}/${DAYS} days).`;
+  if (!players.get(handle)?.opt_in) {
+    return `${solved} Reply YES to show on the leaderboard, or NICK: yourname to use a nickname.`;
+  }
+  const rank = ranked.filter((p) => players.get(p.handle)?.opt_in).indexOf(me) + 1;
+  return rank <= 10 ? `${solved} You're #${rank} on ${BOARD_URL}` : `${solved} Leaderboard: ${BOARD_URL}`;
+}
+
+async function load(db) {
+  const [subs, ppl] = await db.batch([
+    db.prepare("SELECT handle, day, ts FROM submissions WHERE handle NOT IN (SELECT handle FROM removed)"),
+    db.prepare("SELECT handle, opt_in, nickname FROM players"),
+  ]);
+  return { rows: subs.results, players: new Map(ppl.results.map((p) => [p.handle, p])) };
+}
+
+function toIso(value) {
+  const d = new Date(typeof value === "string" || typeof value === "number" ? value : NaN);
+  return Number.isNaN(d.getTime()) ? new Date().toISOString() : d.toISOString();
+}
+
+async function safeEqual(a, b) {
+  const enc = new TextEncoder();
+  const [x, y] = await Promise.all(
+    [a, b].map(async (s) => new Uint8Array(await crypto.subtle.digest("SHA-256", enc.encode(s)))),
+  );
+  let diff = 0;
+  for (let i = 0; i < x.length; i++) diff |= x[i] ^ y[i];
+  return diff === 0;
+}
+
+function json(data, status = 200, headers = {}) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { "Content-Type": "application/json; charset=utf-8", ...headers },
+  });
+}

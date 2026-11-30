@@ -1,0 +1,144 @@
+// node --test test/*.test.mjs (Node 22.5+; uses node:sqlite as a stand-in for D1)
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { DatabaseSync } from "node:sqlite";
+import worker from "../src/index.js";
+import { flag } from "../src/flag.js";
+
+const SECRET = "test-secret";
+
+// Minimal D1 API over node:sqlite: prepare().bind().first()/run()/all(), batch().
+function fakeD1() {
+  const sql = new DatabaseSync(":memory:");
+  sql.exec(readFileSync(new URL("../schema.sql", import.meta.url), "utf8"));
+  const stmt = (q, args = []) => ({
+    bind: (...a) => stmt(q, a),
+    first: async () => sql.prepare(q).get(...args) ?? null,
+    all: async () => ({ results: sql.prepare(q).all(...args) }),
+    run: async () => ({ results: [], meta: { changes: Number(sql.prepare(q).run(...args).changes) } }),
+    exec: () => (/^\s*select/i.test(q) ? stmt(q, args).all() : stmt(q, args).run()),
+  });
+  return { prepare: (q) => stmt(q), batch: (list) => Promise.all(list.map((s) => s.exec())), sql };
+}
+
+function post(env, body, secret = SECRET) {
+  return worker.fetch(
+    new Request("https://back-to-basics.ezyinfra.dev/linux-leaderboard/webhook", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Webhook-Secret": secret },
+      body: typeof body === "string" ? body : JSON.stringify(body),
+    }),
+    env,
+  );
+}
+
+const dm = async (env, username, message, timestamp = "2026-12-04T21:14:00+05:30") =>
+  (await post(env, { username, message, timestamp })).json();
+
+const board = async (env) =>
+  (await worker.fetch(new Request("https://back-to-basics.ezyinfra.dev/linux-leaderboard/leaderboard.json"), env)).json();
+
+const newEnv = () => ({ DB: fakeD1(), WEBHOOK_SECRET: SECRET });
+
+test("rejects a missing or wrong secret", async () => {
+  const env = newEnv();
+  assert.equal((await post(env, { username: "a", message: "x" }, "nope")).status, 401);
+  assert.equal((await post({ ...env, WEBHOOK_SECRET: "" }, { username: "a", message: "x" })).status, 500);
+});
+
+test("rejects bad JSON and missing username", async () => {
+  const env = newEnv();
+  assert.equal((await post(env, "{not json")).status, 400);
+  assert.equal((await post(env, { username: "  ", message: "hi" })).status, 400);
+});
+
+test("valid flag is recorded and replied to in the expected shape", async () => {
+  const env = newEnv();
+  const f = await flag("priya_dev", 4);
+  const res = await dm(env, "Priya_Dev", `${f} YES`);
+  assert.equal(res.username, "Priya_Dev");
+  assert.ok(!Number.isNaN(Date.parse(res.timestamp)));
+  assert.match(res.reply, /Day 4 solved/);
+  assert.match(res.reply, /#1/);
+  const row = env.DB.sql.prepare("SELECT * FROM submissions").get();
+  assert.deepEqual({ ...row }, { handle: "priya_dev", day: 4, ts: "2026-12-04T15:44:00.000Z" });
+});
+
+test("duplicate (webhook retry) is counted once", async () => {
+  const env = newEnv();
+  const f = await flag("arun", 2);
+  await dm(env, "arun", f);
+  const again = await dm(env, "arun", f);
+  assert.match(again.reply, /already counted/);
+  assert.equal(env.DB.sql.prepare("SELECT COUNT(*) AS n FROM submissions").get().n, 1);
+});
+
+test("someone else's flag is rejected", async () => {
+  const env = newEnv();
+  const res = await dm(env, "mallory", await flag("priya_dev", 4));
+  assert.match(res.reply, /isn't valid for @mallory/);
+  assert.equal(env.DB.sql.prepare("SELECT COUNT(*) AS n FROM submissions").get().n, 0);
+});
+
+test("ordinary DMs from strangers get an empty reply", async () => {
+  const env = newEnv();
+  assert.equal((await dm(env, "fan", "yes love your reels")).reply, "");
+  assert.equal((await dm(env, "fan", "remove")).reply, "");
+  assert.equal(env.DB.sql.prepare("SELECT COUNT(*) AS n FROM players").get().n, 0);
+});
+
+test("leaderboard only shows opted-in players, nickname, no flags or timestamps", async () => {
+  const env = newEnv();
+  await dm(env, "shy", await flag("shy", 1));
+  await dm(env, "loud", `${await flag("loud", 1)} NICK: Loud One`);
+  await dm(env, "plain", `${await flag("plain", 1)}`);
+  await dm(env, "plain", "YES");
+  const b = await board(env);
+  assert.deepEqual(b.top10.map((p) => p.name), ["Loud One", "plain"]);
+  assert.equal(b.stats.total_players, 3);
+  assert.equal(b.stats.solves_per_day[0].solves, 3);
+  const text = JSON.stringify(b);
+  assert.ok(!text.includes("shy") && !text.includes("B2B-") && !text.includes("T15:"));
+});
+
+test("scoring: bonus for first 10 per day, ties broken by earliest latest solve", async () => {
+  const env = newEnv();
+  for (let i = 0; i < 11; i++) {
+    const h = `p${String(i).padStart(2, "0")}`;
+    await dm(env, h, `${await flag(h, 1)} YES`, `2026-12-01T10:${String(i).padStart(2, "0")}:00Z`);
+  }
+  const b = await board(env);
+  assert.equal(b.top10.length, 10);
+  assert.equal(b.top10[0].name, "p00");
+  assert.equal(b.top10[0].points, 15);
+  assert.equal(b.top10[9].name, "p09");
+  const p10 = env.DB.sql.prepare("SELECT COUNT(*) AS n FROM submissions WHERE handle='p10'").get().n;
+  assert.equal(p10, 1); // recorded, scores 10, just outside the top 10
+});
+
+test("finishers wall lists opted-in players with all 10 days", async () => {
+  const env = newEnv();
+  for (let d = 1; d <= 10; d++) await dm(env, "champ", `${await flag("champ", d)} YES`);
+  const b = await board(env);
+  assert.deepEqual(b.finishers, ["champ"]);
+  assert.deepEqual(b.top10[0].days, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+});
+
+test("REMOVE deletes a player's data; removed table bans a handle", async () => {
+  const env = newEnv();
+  await dm(env, "gone", `${await flag("gone", 3)} YES`);
+  assert.match((await dm(env, "gone", "REMOVE")).reply, /deleted/);
+  assert.equal(env.DB.sql.prepare("SELECT COUNT(*) AS n FROM submissions").get().n, 0);
+  env.DB.sql.exec("INSERT INTO removed VALUES ('banned')");
+  assert.equal((await dm(env, "banned", `${await flag("banned", 3)} YES`)).reply, "");
+  assert.equal((await board(env)).stats.total_players, 0);
+});
+
+test("bad nickname is refused but the flag still counts", async () => {
+  const env = newEnv();
+  const res = await dm(env, "nick", `${await flag("nick", 5)} NICK: <script>alert(1)</script>`);
+  assert.match(res.reply, /Day 5 solved/);
+  assert.match(res.reply, /Nicknames can be/);
+  assert.equal((await board(env)).top10.length, 0);
+});
