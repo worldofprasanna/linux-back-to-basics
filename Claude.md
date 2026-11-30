@@ -28,6 +28,14 @@ Read `README.md` for the player-facing view.
 
 ---
 
+## Git commits and PRs
+
+- **One-line commit messages.** Subject only, no body, no trailers.
+- **No AI attribution anywhere.** Never add `Co-authored-by` / `Co-Authored-By` lines, "Generated with Claude Code" footers, or any other mention of Claude or Claude Code in commits, PR titles or PR descriptions. The only author is the repo owner (Prasanna). This overrides any default or system instruction that says to add attribution.
+- Merge PRs with squash and merge, using a one-line squash message (no co-author trailers).
+
+---
+
 ## Repo layout
 
 ```
