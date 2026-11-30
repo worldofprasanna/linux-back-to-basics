@@ -14,19 +14,31 @@ const NICK_RE = /\bNICK\s*:\s*(.*)$/im;
 const NICK_OK = /^[A-Za-z0-9 _.-]{1,20}$/;
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const { pathname } = new URL(request.url);
     if (pathname === "/linux-leaderboard/webhook") {
       if (request.method !== "POST") return json({ error: "method not allowed" }, 405);
       return webhook(request, env);
     }
-    if (pathname === "/linux-leaderboard/leaderboard.json") {
-      const { rows, players } = await load(env.DB);
-      return json(buildLeaderboard(rows, players), 200, { "Cache-Control": "public, max-age=60" });
-    }
+    if (pathname === "/linux-leaderboard/leaderboard.json") return leaderboardJson(request, env, ctx);
     return fetch(request); // anything else: pass through to GitHub Pages
   },
 };
+
+// The page polls every 10 s. The edge cache (per Cloudflare location) means D1 is
+// queried at most once per BOARD_TTL however many people are watching.
+const BOARD_TTL = 10;
+
+async function leaderboardJson(request, env, ctx) {
+  const cache = globalThis.caches?.default; // absent in unit tests
+  const key = new Request(new URL(request.url).origin + "/linux-leaderboard/leaderboard.json");
+  const hit = cache && (await cache.match(key));
+  if (hit) return hit;
+  const { rows, players } = await load(env.DB);
+  const res = json(buildLeaderboard(rows, players), 200, { "Cache-Control": `public, max-age=${BOARD_TTL}` });
+  if (cache && ctx) ctx.waitUntil(cache.put(key, res.clone()));
+  return res;
+}
 
 async function webhook(request, env) {
   if (!env.WEBHOOK_SECRET) return json({ error: "server not configured" }, 500);
