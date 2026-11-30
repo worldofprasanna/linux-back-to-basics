@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How to play · Back to Basics: Linux</title>
+  <meta name="description" content="10 days, 10 broken servers at StartupX. Fix them, get your code and DM it to @devops_with_prasanna.">
+  <meta name="theme-color" content="#1a1040">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐧</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..800&family=Geist+Mono:wght@400..600&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="about">
+  <div class="bg" aria-hidden="true"><span></span><span></span><span></span></div>
+
+  <header class="hero hero-tall">
+    <img class="hero-photo" src="assets/header.jpeg" alt="" width="783" height="391">
+    <div class="wrap hero-inner">
+      <nav class="topbar">
+        <a href="https://ezyinfra.dev" target="_blank" rel="noopener"><img class="logo" src="assets/ezyinfra-dark.png" alt="EzyInfra" width="134" height="34"></a>
+        <a class="btn small" href="./">🏆 Leaderboard</a>
+      </nav>
+      <p class="kicker">Back to Basics: Linux</p>
+      <h1>Your first 10 days at StartupX</h1>
+      <p class="sub">10 broken servers. One leaderboard.</p>
+      <div class="hero-actions">
+        <a class="btn solid" href="#play">How to play</a>
+        <a class="btn" href="https://instagram.com/devops_with_prasanna" target="_blank" rel="noopener">
+          <svg class="ig" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor"/></svg>
+          @devops_with_prasanna
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section aria-labelledby="story">
+      <h2 class="sec" id="story">The story</h2>
+      <p class="lead">You just joined a startup. Things keep breaking.</p>
+      <div class="flow">
+        <div class="node start">
+          <span class="emoji" aria-hidden="true">🏢</span>
+          <b>StartupX hires you</b>
+          <small>new junior DevOps engineer</small>
+        </div>
+        <div class="link" aria-hidden="true"></div>
+        <div class="loop">
+          <p class="loop-tag">🔁 Every day, for 10 days</p>
+          <ol class="loop-steps">
+            <li class="node"><span class="emoji" aria-hidden="true">💥</span><b>A server breaks</b></li>
+            <li class="node"><span class="emoji" aria-hidden="true">🛠️</span><b>You fix it</b></li>
+            <li class="node"><span class="emoji" aria-hidden="true">🚩</span><b>You get a code</b></li>
+            <li class="node"><span class="emoji" aria-hidden="true">📩</span><b>You DM the code</b></li>
+          </ol>
+        </div>
+        <div class="link" aria-hidden="true"></div>
+        <div class="node end">
+          <span class="emoji" aria-hidden="true">🏆</span>
+          <b>You climb the leaderboard</b>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="days">
+      <h2 class="sec" id="days">10 days, 10 broken servers</h2>
+      <p class="lead">Each day teaches a few commands. Day 10 needs them all.</p>
+      <div class="rack">
+        <ol class="units">
+          <li class="unit" style="--i:0"><i class="led"></i><span class="u-day">D01</span><span class="u-icon" aria-hidden="true">📁</span><span class="u-name">Files &amp; folders</span></li>
+          <li class="unit" style="--i:1"><i class="led"></i><span class="u-day">D02</span><span class="u-icon" aria-hidden="true">📦</span><span class="u-name">Backups</span></li>
+          <li class="unit" style="--i:2"><i class="led"></i><span class="u-day">D03</span><span class="u-icon" aria-hidden="true">🔗</span><span class="u-name">Pipes &amp; logs</span></li>
+          <li class="unit" style="--i:3"><i class="led"></i><span class="u-day">D04</span><span class="u-icon" aria-hidden="true">🔍</span><span class="u-name">Find &amp; grep</span></li>
+          <li class="unit" style="--i:4"><i class="led"></i><span class="u-day">D05</span><span class="u-icon" aria-hidden="true">🔐</span><span class="u-name">Permissions</span></li>
+          <li class="unit" style="--i:5"><i class="led"></i><span class="u-day">D06</span><span class="u-icon" aria-hidden="true">⚙️</span><span class="u-name">Processes</span></li>
+          <li class="unit" style="--i:6"><i class="led"></i><span class="u-day">D07</span><span class="u-icon" aria-hidden="true">🌐</span><span class="u-name">Services</span></li>
+          <li class="unit" style="--i:7"><i class="led"></i><span class="u-day">D08</span><span class="u-icon" aria-hidden="true">📡</span><span class="u-name">Networking</span></li>
+          <li class="unit" style="--i:8"><i class="led"></i><span class="u-day">D09</span><span class="u-icon" aria-hidden="true">🔑</span><span class="u-name">SSH keys</span></li>
+          <li class="unit finale" style="--i:9"><i class="led"></i><span class="u-day">D10</span><span class="u-icon" aria-hidden="true">💾</span><span class="u-name">Disk &amp; cron</span><em>Finale</em></li>
+        </ol>
+      </div>
+      <p class="rack-legend"><span><i class="led"></i>Broken</span><span><i class="led ok"></i>Fixed by you</span></p>
+    </section>
+
+    <section id="play" aria-labelledby="howto">
+      <h2 class="sec" id="howto">How to play</h2>
+      <p class="lead">Open the day's lab from the Reel, then:</p>
+      <ol class="howto">
+        <li class="step card">
+          <div class="step-head"><span class="step-num">1</span><h3>Give your Instagram ID</h3></div>
+          <pre class="term"><span class="ps">$</span> echo "<mark>your_insta_id</mark>" &gt; ~/handle.txt</pre>
+        </li>
+        <li class="step card">
+          <div class="step-head"><span class="step-num">2</span><h3>Solve the challenge</h3></div>
+          <div class="fix" aria-label="Fix the server: broken to fixed">
+            <span><i class="led"></i>broken</span>
+            <span class="arrow" aria-hidden="true">→</span>
+            <span><i class="led ok"></i>fixed</span>
+          </div>
+        </li>
+        <li class="step card">
+          <div class="step-head"><span class="step-num">3</span><h3>Get the code</h3></div>
+          <pre class="term"><span class="ps">$</span> getflag
+<span class="flagbox">B2B-D04-3f9a1c2e</span></pre>
+        </li>
+        <li class="step card">
+          <div class="step-head"><span class="step-num">4</span><h3>DM the code on Instagram</h3></div>
+          <div class="chat" aria-label="Example DM">
+            <p class="msg me">B2B-D04-3f9a1c2e YES</p>
+            <p class="msg them">✅ Day 4 solved, nice work!</p>
+          </div>
+          <a class="btn grad" href="https://ig.me/m/devops_with_prasanna" target="_blank" rel="noopener">
+            <svg class="ig" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor"/></svg>
+            Open DM to @devops_with_prasanna
+          </a>
+        </li>
+      </ol>
+      <ul class="keywords">
+        <li><code>YES</code> show me on the board</li>
+        <li><code>NICK: name</code> use a nickname</li>
+        <li><code>REMOVE</code> delete my data</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="points">
+      <h2 class="sec" id="points">Points</h2>
+      <div class="score">
+        <div class="pts card"><b>+10</b><span>for every day you solve</span></div>
+        <div class="pts card"><b>+5</b><span>if you're one of the first 10 that day</span></div>
+        <div class="pts card"><b>🏁</b><span>Solve all 10 to join the Finishers' Wall</span></div>
+      </div>
+    </section>
+
+    <section class="cta">
+      <p>Day 1 drops on Instagram.</p>
+      <div class="hero-actions">
+        <a class="btn solid" href="https://instagram.com/devops_with_prasanna" target="_blank" rel="noopener">
+          <svg class="ig" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor"/></svg>
+          Follow @devops_with_prasanna
+        </a>
+        <a class="btn" href="./">See the leaderboard</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    <a class="foot-logo" href="https://ezyinfra.dev" target="_blank" rel="noopener"><img src="assets/ezyinfra.png" alt="EzyInfra" width="110" height="28"></a>
+    <p>Made by <a href="https://instagram.com/devops_with_prasanna" target="_blank" rel="noopener">@devops_with_prasanna</a> · <a href="https://ezyinfra.dev" target="_blank" rel="noopener">ezyinfra.dev</a></p>
+    <p class="muted">Privacy: only players who opted in are shown, top 10 only. No flags or exact times are published. DM <code>REMOVE</code> any time to delete your data.</p>
+  </footer>
+</body>
+</html>
