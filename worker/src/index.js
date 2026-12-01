@@ -103,11 +103,19 @@ export async function handleMessage(db, handle, message, ts) {
   }
 
   const day = Number(m[1]);
-  if (day < 1 || day > DAYS || m[0].toLowerCase() !== (await flag(handle, day)).toLowerCase()) {
+  if (day > DAYS || m[0].toLowerCase() !== (await flag(handle, day)).toLowerCase()) {
     return (
       `❌ That flag isn't valid for @${handle}. It was probably made with a different handle. ` +
       `Run these two commands in the lab, then send the new flag:\n\n` +
       `echo "${handle}" > ~/handle.txt\ngetflag`
+    );
+  }
+
+  // Day 0 is a practice run: confirm the flag works, but store nothing and award no points.
+  if (day === 0) {
+    return (
+      `🎉 Your Day 0 practice flag works, @${handle}! Day 0 doesn't earn points or put you on the leaderboard. ` +
+      `Scoring starts with Day 1: solve it and DM that flag the same way. Leaderboard: ${BOARD_URL}`
     );
   }
 

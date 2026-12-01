@@ -85,6 +85,17 @@ test("someone else's flag is rejected", async () => {
   assert.equal(env.DB.sql.prepare("SELECT COUNT(*) AS n FROM submissions").get().n, 0);
 });
 
+test("Day 0 practice flag is confirmed but never recorded", async () => {
+  const env = newEnv();
+  const res = await dm(env, "@Newbie", `${await flag("newbie", 0)} NICK: Newb`);
+  assert.match(res.reply, /Day 0 practice flag works, @newbie/);
+  assert.match(res.reply, /doesn't earn points/);
+  assert.match((await dm(env, "newbie", await flag("someone_else", 0))).reply, /isn't valid for @newbie/);
+  assert.equal(env.DB.sql.prepare("SELECT COUNT(*) AS n FROM submissions").get().n, 0);
+  assert.equal(env.DB.sql.prepare("SELECT COUNT(*) AS n FROM players").get().n, 0);
+  assert.equal((await board(env)).stats.total_players, 0);
+});
+
 test("ordinary DMs from strangers get an empty reply", async () => {
   const env = newEnv();
   assert.equal((await dm(env, "fan", "yes love your reels")).reply, "");
