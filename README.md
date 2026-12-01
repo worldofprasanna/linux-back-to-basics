@@ -27,12 +27,15 @@ No install. No account needed. Just a browser.
 
 Every flag is unique to your handle, so you can't copy a friend's. 😉
 
+**New here? Start with Day 0.** It's a 5-minute practice lab that walks you through all of the steps above. Its flag doesn't earn points or put you on the leaderboard, but DM it anyway: the automatic reply confirms your flags will work on Day 1.
+
 ---
 
 ## 📅 The 10 days
 
 | Day | Topic | The incident |
 |---|---|---|
+| 0 | Practice run (no points) | Set your handle, read the welcome note, try `getflag` |
 | 1 | Filesystem & navigation | Find where the app's config and logs live |
 | 2 | Files & archives (`tar`) | Restore yesterday's backup to the right place |
 | 3 | Pipes & redirection | Which IP hit our server the most? |
@@ -73,6 +76,7 @@ Repo layout:
 
 ```
 .
+├── day00-welcome/           # practice run: teaches the loop, no points
 ├── day01-filesystem/        # one Killercoda scenario per day
 │   ├── index.json
 │   ├── intro.md

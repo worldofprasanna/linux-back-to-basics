@@ -1,6 +1,6 @@
 {
-  "title": "Day 4: The Leaked Key (find + grep)",
-  "description": "An intern leaked a live API key in 1 of 500 config files. Find it.",
+  "title": "Day 0: Welcome to StartupX (practice run)",
+  "description": "A 5-minute practice lab. Learn how the challenge works before Day 1. Doesn't count for points.",
   "details": {
     "intro": {
       "text": "intro.md",
@@ -9,9 +9,14 @@
     },
     "steps": [
       {
-        "title": "Find the live API key",
+        "title": "Tell the server who you are",
         "text": "step1/text.md",
         "verify": "step1/verify.sh"
+      },
+      {
+        "title": "Read the welcome note",
+        "text": "step2/text.md",
+        "verify": "step2/verify.sh"
       }
     ],
     "finish": {
