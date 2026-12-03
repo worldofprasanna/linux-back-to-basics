@@ -25,4 +25,4 @@ Every real day, you'll:
 
 Leaderboard: https://back-to-basics.ezyinfra.dev/linux-leaderboard
 
-Tomorrow, Day 1: your lead asks where the app lives on the server. See you there!
+Tomorrow, Day 1: last night's deploy broke the website, and you have to roll it back. See you there!

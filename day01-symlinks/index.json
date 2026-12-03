@@ -1,0 +1,30 @@
+{
+  "title": "Day 1: Roll Back the Bad Deploy (symlinks)",
+  "description": "Last night's deploy broke the StartupX website. Roll it back to the last good release.",
+  "details": {
+    "intro": {
+      "text": "intro.md",
+      "foreground": "foreground.sh",
+      "background": "background.sh"
+    },
+    "steps": [
+      {
+        "title": "Roll back to the last good release",
+        "text": "step1/text.md",
+        "verify": "step1/verify.sh"
+      }
+    ],
+    "finish": {
+      "text": "finish.md"
+    },
+    "assets": {
+      "host01": [
+        {"file": "getflag.sh", "target": "/root/.b2b/", "chmod": "+x"},
+        {"file": "check.sh", "target": "/root/.b2b/", "chmod": "+x"}
+      ]
+    }
+  },
+  "backend": {
+    "imageid": "ubuntu"
+  }
+}

@@ -46,7 +46,7 @@ Read `README.md` for the player-facing view.
 ├── structure.json             # optional: group the 10 scenarios into one Killercoda course (check docs)
 ├── common/
 │   └── getflag.sh             # source of truth; copied into each scenario (see "Flag system")
-├── day01-filesystem/
+├── day01-symlinks/
 │   ├── index.json
 │   ├── intro.md               # story + "set your handle" instruction
 │   ├── background.sh          # sets up and breaks the environment
@@ -55,7 +55,7 @@ Read `README.md` for the player-facing view.
 │   ├── step1/verify.sh        # exit 0 = solved
 │   ├── finish.md              # "run getflag and DM the flag"
 │   └── assets/                # optional: files copied into the VM
-├── day02-archives/ … day10-disk-cron/
+├── day02-pipes/ … day10-disk-cron/
 ├── tools/
 │   ├── flaglib.py             # shared flag computation (must match getflag.sh exactly)
 │   ├── validate.py            # validate a single flag
@@ -124,10 +124,10 @@ Each lab: the story, what `background.sh` breaks or hides, and what `verify.sh` 
 
 | Day | Folder | Story | `background.sh` does | `verify.sh` checks |
 |---|---|---|---|---|
-| 1 | `day01-filesystem` | First day. Your lead asks where the app lives. | Creates `/opt/startupx/` with app files, a config in `/etc/startupx/`, logs in `/var/log/startupx/`. Puts a random release code inside the config. | `~/answer.txt` contains the release code (found with `cd`, `ls`, `cat`, plus learning what `/etc` and `/var/log` are). |
-| 2 | `day02-archives` | Someone deleted the website. Restore from last night's backup. | Creates `/backups/` with 3 `.tar.gz` files named by date (only one is last night's), and removes `/var/www/startupx`. | `/var/www/startupx/index.html` exists and matches the correct backup's checksum. |
-| 3 | `day03-pipes` | We're being hammered. Which IP sent the most requests? | Generates `/var/log/startupx/access.log` (~5,000 lines, random IPs, one clear winner). | `~/answer.txt` = the top IP (via `cut`/`awk`, `sort`, `uniq -c`, `sort -nr`, `head`). |
-| 4 | `day04-find-grep` | An intern leaked a live API key in 1 of 500 config files. | 500 `.conf` files across subfolders, 19 decoy `API_KEY=sk-fake-…` lines, all files backdated 30 days, and one real `sk-live-…` key in a file changed today. | `~/answer.txt` = the real key (needs `find -mtime -1` plus `grep`). |
+| 1 | `day01-symlinks` | First day. Last night's deploy broke the site. Roll it back. | Creates `/opt/startupx/releases/<timestamp>/` (4 nightly deploys, plus a failed 23:xx hotfix half the time) and points the `current` symlink at the newest, broken one. `/var/log/startupx/deploy.log` says which releases passed their health check. | `/opt/startupx/current` is a symlink (not a copy) to the newest release that passed (`ls -l`, `cat`, `ln -sfn`). |
+| 2 | `day02-pipes` | Someone spent yesterday trying passwords on our login page. Who? | Generates `/var/log/startupx/access.log` (~5,000 lines, nginx format). One IP has hundreds of `POST /login` 401s. Decoys: the uptime monitor is the busiest IP overall (all 200s), and a smaller attacker has a few dozen 401s. | `~/answer.txt` = the IP with the most failed logins (`grep`, `cut`, `sort`, `uniq -c`, `sort -nr`, `head`). |
+| 3 | `day03-find-grep` | An intern leaked a live API key in 1 of 500 config files this morning. | 500 `.conf` files across subfolders, all backdated 30 days. 19 hold old revoked `sk-live-…` keys; the leaked `sk-live-…` key is in the only file changed today. | `~/answer.txt` = the leaked key (needs `find -mtime -1` plus `grep`; `grep` alone finds 20 keys). |
+| 4 | `day04-archives` | Someone deleted the website. Restore from last night's backup. | Creates `/backups/` with 3 `.tar.gz` files named by date (only one is last night's), and removes `/var/www/startupx`. | `/var/www/startupx/index.html` exists and matches the correct backup's checksum. |
 | 5 | `day05-permissions` | New dev `priya` can't write to the shared project folder. | Creates users `priya` and `arun` and folder `/srv/project` owned by root with 755. Group `devs` exists but `priya` isn't in it. | `priya` is in `devs`; `/srv/project` is group `devs` with group write; **not** world-writable (no 777); `arun` (not a dev) still can't write. |
 | 6 | `day06-processes` | The server is crawling. Find the hog. | Starts a CPU hog and a memory hog under innocent-looking random names, started by a fake user `cronbot`. | Both hog processes are gone, and `~/answer.txt` = the username that started them (`top`, `ps aux --sort=-%cpu`, `free -h`, `kill`). |
 | 7 | `day07-services` | nginx is down and the site is offline. | Installs nginx, injects a syntax error into a config file, and stops the service. | `nginx -t` passes, `systemctl is-active nginx` = active, `curl -s localhost` returns the StartupX page (`systemctl status`, `journalctl -u nginx`). |
@@ -183,8 +183,8 @@ Submissions arrive automatically: Instagram DM → Prasanna's DM app → webhook
 ## Build order
 
 1. Scaffold the repo, `.gitignore`, `common/getflag.sh`, `tools/flaglib.py`, and `tools/test_flags.sh`. Make the flag test pass.
-2. Build **Day 4 first** (its spec is the most complete). Then test it on Killercoda as a learner: fail the check, solve it, run `getflag`, and validate the flag with `tools/validate.py`.
-3. Build Days 1, 2, 3 and 5 (the first batch to record), then 6–10.
+2. Build **Day 3 (leaked key) first** (its spec is the most complete). Then test it on Killercoda as a learner: fail the check, solve it, run `getflag`, and validate the flag with `tools/validate.py`.
+3. Build Days 1 and 2 (the first batch to record), then 4–10.
 4. Build the leaderboard Worker, then the `docs/` site (test it against a Worker seeded with ~30 fake players).
 5. Add `structure.json` to group the days into one Killercoda course, if supported.
 
