@@ -36,10 +36,10 @@ Every flag is unique to your handle, so you can't copy a friend's. 😉
 | Day | Topic | The incident |
 |---|---|---|
 | 0 | Practice run (no points) | Set your handle, read the welcome note, try `getflag` |
-| 1 | Filesystem & navigation | Find where the app's config and logs live |
-| 2 | Files & archives (`tar`) | Restore yesterday's backup to the right place |
-| 3 | Pipes & redirection | Which IP hit our server the most? |
-| 4 | `find` + `grep` | An intern leaked an API key in 1 of 500 files |
+| 1 | Symlinks & where apps live | Last night's deploy broke the website. Roll it back |
+| 2 | Pipes (`grep`, `sort`, `uniq`) | Someone is attacking our login page. Who? |
+| 3 | `find` + `grep` | An intern leaked a live API key in 1 of 500 files |
+| 4 | Files & archives (`tar`) | Restore yesterday's backup to the right place |
 | 5 | Users, groups & permissions | A new dev can't write to the shared folder |
 | 6 | Processes, CPU & memory | The server is crawling. Who's eating it? |
 | 7 | Services & logs | nginx won't start. Read the logs, fix it |
@@ -77,7 +77,7 @@ Repo layout:
 ```
 .
 ├── day00-welcome/           # practice run: teaches the loop, no points
-├── day01-filesystem/        # one Killercoda scenario per day
+├── day01-symlinks/          # one Killercoda scenario per day
 │   ├── index.json
 │   ├── intro.md
 │   ├── background.sh        # breaks the environment

@@ -1,0 +1,30 @@
+{
+  "title": "Day 2: Who's Attacking Our Login? (pipes)",
+  "description": "Someone is trying thousands of passwords on the StartupX login page. Find their IP in 5,000 lines of logs.",
+  "details": {
+    "intro": {
+      "text": "intro.md",
+      "foreground": "foreground.sh",
+      "background": "background.sh"
+    },
+    "steps": [
+      {
+        "title": "Find the attacker's IP",
+        "text": "step1/text.md",
+        "verify": "step1/verify.sh"
+      }
+    ],
+    "finish": {
+      "text": "finish.md"
+    },
+    "assets": {
+      "host01": [
+        {"file": "getflag.sh", "target": "/root/.b2b/", "chmod": "+x"},
+        {"file": "check.sh", "target": "/root/.b2b/", "chmod": "+x"}
+      ]
+    }
+  },
+  "backend": {
+    "imageid": "ubuntu"
+  }
+}
