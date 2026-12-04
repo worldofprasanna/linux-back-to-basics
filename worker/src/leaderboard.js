@@ -4,9 +4,9 @@
 export const DAYS = 10;
 const POINTS_PER_DAY = 10;
 const EARLY_POINTS = 15;
-// Day 1's Reel goes live at 10:00 IST on 2 Dec 2026, then one day per day at the same time.
+// Day 1's Reel goes live at 10:00 IST (UTC+05:30) on 5 Dec 2026, then one day per day at the same time.
 // Solving within the first 3 hours (10:00-13:00 IST on that day's launch date) earns EARLY_POINTS.
-const DAY1_LAUNCH_MS = Date.parse("2026-12-02T10:00:00+05:30");
+const DAY1_LAUNCH_MS = Date.parse("2026-12-05T10:00:00+05:30");
 const DAY_MS = 24 * 60 * 60 * 1000;
 const EARLY_WINDOW_MS = 3 * 60 * 60 * 1000;
 
