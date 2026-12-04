@@ -121,20 +121,24 @@ test("players are shown by default; HIDE removes them, nickname, no flags or tim
 
 test("scoring: 15 points within 10:00-13:00 IST on the launch day, 10 after; ties by earliest latest solve", async () => {
   const env = newEnv();
-  // Day 1 launches 2026-12-02 10:00 IST, Day 3 launches 2026-12-04 10:00 IST.
+  // Day 1 launches 2026-12-05 10:00 IST, Day 3 launches 2026-12-07 10:00 IST.
   const subs = [
-    ["early", 1, "2026-12-02T10:00:00+05:30"], // window opens: 15
-    ["edge", 1, "2026-12-02T12:59:59+05:30"], // last second of the window: 15
-    ["late", 1, "2026-12-02T13:00:00+05:30"], // window closed: 10
-    ["nextday", 1, "2026-12-03T11:00:00+05:30"], // inside 10-13 but not Day 1's launch date: 10
-    ["d3early", 3, "2026-12-04T11:30:00+05:30"], // Day 3's own window: 15
-    ["d3prev", 3, "2026-12-03T11:30:00+05:30"], // before Day 3 launched: 10
+    ["early", 1, "2026-12-05T10:00:00+05:30"], // window opens: 15
+    ["edge", 1, "2026-12-05T12:59:59+05:30"], // last second of the window: 15
+    ["late", 1, "2026-12-05T13:00:00+05:30"], // window closed: 10
+    ["nextday", 1, "2026-12-06T11:00:00+05:30"], // inside 10-13 but not Day 1's launch date: 10
+    ["d3early", 3, "2026-12-07T11:30:00+05:30"], // Day 3's own window: 15
+    ["d3prev", 3, "2026-12-06T11:30:00+05:30"], // before Day 3 launched: 10
+    ["utcearly", 1, "2026-12-05T05:00:00Z"], // UTC timestamp = 10:30 IST: 15
+    ["utc10am", 1, "2026-12-05T10:00:00Z"], // 10 AM UTC = 15:30 IST, window closed: 10
   ];
   for (const [h, d, ts] of subs) await dm(env, h, await flag(h, d), ts);
   const b = await board(env);
   const pts = Object.fromEntries(b.top10.map((p) => [p.name, p.points]));
-  assert.deepEqual(pts, { early: 15, edge: 15, d3early: 15, late: 10, nextday: 10, d3prev: 10 });
-  assert.deepEqual(b.top10.slice(0, 3).map((p) => p.name), ["early", "edge", "d3early"]);
+  assert.deepEqual(pts, {
+    early: 15, edge: 15, d3early: 15, utcearly: 15, late: 10, nextday: 10, d3prev: 10, utc10am: 10,
+  });
+  assert.deepEqual(b.top10.slice(0, 3).map((p) => p.name), ["early", "utcearly", "edge"]);
 });
 
 test("finishers wall lists opted-in players with all 10 days", async () => {
