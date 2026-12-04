@@ -33,7 +33,8 @@ function post(env, body, secret = SECRET) {
   );
 }
 
-const dm = async (env, username, message, timestamp = "2026-12-04T21:14:00+05:30") =>
+// Default DM time is after all 10 days have opened.
+const dm = async (env, username, message, timestamp = "2026-12-15T21:14:00+05:30") =>
   (await post(env, { username, message, timestamp })).json();
 
 const board = async (env) =>
@@ -64,7 +65,7 @@ test("valid flag is recorded and replied to in the expected shape", async () => 
   assert.match(res.reply, /https:\/\/back-to-basics\.ezyinfra\.dev\/linux-leaderboard/);
   assert.match(res.reply, /HIDE/);
   const row = env.DB.sql.prepare("SELECT * FROM submissions").get();
-  assert.deepEqual({ ...row }, { handle: "priya_dev", day: 4, ts: "2026-12-04T15:44:00.000Z" });
+  assert.deepEqual({ ...row }, { handle: "priya_dev", day: 4, ts: "2026-12-15T15:44:00.000Z" });
 });
 
 test("duplicate (webhook retry) is counted once", async () => {
@@ -128,7 +129,6 @@ test("scoring: 15 points within 10:00-13:00 IST on the launch day, 10 after; tie
     ["late", 1, "2026-12-05T13:00:00+05:30"], // window closed: 10
     ["nextday", 1, "2026-12-06T11:00:00+05:30"], // inside 10-13 but not Day 1's launch date: 10
     ["d3early", 3, "2026-12-07T11:30:00+05:30"], // Day 3's own window: 15
-    ["d3prev", 3, "2026-12-06T11:30:00+05:30"], // before Day 3 launched: 10
     ["utcearly", 1, "2026-12-05T05:00:00Z"], // UTC timestamp = 10:30 IST: 15
     ["utc10am", 1, "2026-12-05T10:00:00Z"], // 10 AM UTC = 15:30 IST, window closed: 10
   ];
@@ -136,7 +136,7 @@ test("scoring: 15 points within 10:00-13:00 IST on the launch day, 10 after; tie
   const b = await board(env);
   const pts = Object.fromEntries(b.top10.map((p) => [p.name, p.points]));
   assert.deepEqual(pts, {
-    early: 15, edge: 15, d3early: 15, utcearly: 15, late: 10, nextday: 10, d3prev: 10, utc10am: 10,
+    early: 15, edge: 15, d3early: 15, utcearly: 15, late: 10, nextday: 10, utc10am: 10,
   });
   assert.deepEqual(b.top10.slice(0, 3).map((p) => p.name), ["early", "utcearly", "edge"]);
 });
@@ -175,4 +175,16 @@ test("HIDE sticks across later flags until YES", async () => {
   assert.equal((await board(env)).top10.length, 0);
   assert.match((await dm(env, "ghost", "yes")).reply, /#1 on the leaderboard/);
   assert.deepEqual((await board(env)).top10.map((p) => p.name), ["ghost"]);
+});
+
+test("a flag for a day that hasn't opened yet is refused and stored nowhere", async () => {
+  const env = newEnv();
+  const early = await dm(env, "eager", `${await flag("eager", 1)} NICK: Eager`, "2026-12-05T09:59:59+05:30");
+  assert.match(early.reply, /Day 1 isn't open yet, @eager\. It opens at 10 AM IST on 5 Dec/);
+  const future = await dm(env, "eager", await flag("eager", 10), "2026-12-05T11:00:00+05:30");
+  assert.match(future.reply, /Day 10 isn't open yet.*14 Dec/);
+  assert.equal(env.DB.sql.prepare("SELECT COUNT(*) AS n FROM submissions").get().n, 0);
+  assert.equal(env.DB.sql.prepare("SELECT COUNT(*) AS n FROM players").get().n, 0);
+  // Once it opens, the same flag counts (UTC timestamp 04:30Z = 10:00 IST).
+  assert.match((await dm(env, "eager", await flag("eager", 1), "2026-12-05T04:30:00Z")).reply, /Day 1 solved/);
 });

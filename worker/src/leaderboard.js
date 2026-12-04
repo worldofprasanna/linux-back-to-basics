@@ -10,8 +10,13 @@ const DAY1_LAUNCH_MS = Date.parse("2026-12-05T10:00:00+05:30");
 const DAY_MS = 24 * 60 * 60 * 1000;
 const EARLY_WINDOW_MS = 3 * 60 * 60 * 1000;
 
+// When `day` opens (epoch ms). Flags sent before this are refused.
+export function launchMs(day) {
+  return DAY1_LAUNCH_MS + (day - 1) * DAY_MS;
+}
+
 function pointsFor(day, ts) {
-  const launch = DAY1_LAUNCH_MS + (day - 1) * DAY_MS;
+  const launch = launchMs(day);
   const t = Date.parse(ts);
   return t >= launch && t < launch + EARLY_WINDOW_MS ? EARLY_POINTS : POINTS_PER_DAY;
 }
