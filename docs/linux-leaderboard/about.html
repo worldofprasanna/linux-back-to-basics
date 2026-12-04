@@ -68,19 +68,19 @@
       <p class="lead">Each day teaches a few commands. Day 10 needs them all.</p>
       <div class="rack">
         <ol class="units">
-          <li class="unit" style="--i:0"><i class="led"></i><span class="u-day">D01</span><span class="u-icon" aria-hidden="true">📁</span><span class="u-name">Files &amp; folders</span></li>
-          <li class="unit" style="--i:1"><i class="led"></i><span class="u-day">D02</span><span class="u-icon" aria-hidden="true">📦</span><span class="u-name">Backups</span></li>
-          <li class="unit" style="--i:2"><i class="led"></i><span class="u-day">D03</span><span class="u-icon" aria-hidden="true">🔗</span><span class="u-name">Pipes &amp; logs</span></li>
-          <li class="unit" style="--i:3"><i class="led"></i><span class="u-day">D04</span><span class="u-icon" aria-hidden="true">🔍</span><span class="u-name">Find &amp; grep</span></li>
-          <li class="unit" style="--i:4"><i class="led"></i><span class="u-day">D05</span><span class="u-icon" aria-hidden="true">🔐</span><span class="u-name">Permissions</span></li>
-          <li class="unit" style="--i:5"><i class="led"></i><span class="u-day">D06</span><span class="u-icon" aria-hidden="true">⚙️</span><span class="u-name">Processes</span></li>
-          <li class="unit" style="--i:6"><i class="led"></i><span class="u-day">D07</span><span class="u-icon" aria-hidden="true">🌐</span><span class="u-name">Services</span></li>
-          <li class="unit" style="--i:7"><i class="led"></i><span class="u-day">D08</span><span class="u-icon" aria-hidden="true">📡</span><span class="u-name">Networking</span></li>
-          <li class="unit" style="--i:8"><i class="led"></i><span class="u-day">D09</span><span class="u-icon" aria-hidden="true">🔑</span><span class="u-name">SSH keys</span></li>
-          <li class="unit finale" style="--i:9"><i class="led"></i><span class="u-day">D10</span><span class="u-icon" aria-hidden="true">💾</span><span class="u-name">Disk &amp; cron</span><em>Finale</em></li>
+          <li><button class="unit live" type="button" data-story="story-1"><i class="led"></i><span class="u-day">D01</span><span class="u-icon" aria-hidden="true">🔗</span><span class="u-name">Roll back the bad deploy</span><span class="u-go" aria-hidden="true">Play →</span></button></li>
+          <li><button class="unit live" type="button" data-story="story-2"><i class="led"></i><span class="u-day">D02</span><span class="u-icon" aria-hidden="true">🕵️</span><span class="u-name">Who's attacking our login?</span><span class="u-go" aria-hidden="true">Play →</span></button></li>
+          <li><button class="unit live" type="button" data-story="story-3"><i class="led"></i><span class="u-day">D03</span><span class="u-icon" aria-hidden="true">🔑</span><span class="u-name">The leaked API key</span><span class="u-go" aria-hidden="true">Play →</span></button></li>
+          <li class="unit locked"><i class="led"></i><span class="u-day">D04</span><span class="u-icon" aria-hidden="true">📦</span><span class="u-name">Backups</span></li>
+          <li class="unit locked"><i class="led"></i><span class="u-day">D05</span><span class="u-icon" aria-hidden="true">🔐</span><span class="u-name">Permissions</span></li>
+          <li class="unit locked"><i class="led"></i><span class="u-day">D06</span><span class="u-icon" aria-hidden="true">⚙️</span><span class="u-name">Processes</span></li>
+          <li class="unit locked"><i class="led"></i><span class="u-day">D07</span><span class="u-icon" aria-hidden="true">🌐</span><span class="u-name">Services</span></li>
+          <li class="unit locked"><i class="led"></i><span class="u-day">D08</span><span class="u-icon" aria-hidden="true">📡</span><span class="u-name">Networking</span></li>
+          <li class="unit locked"><i class="led"></i><span class="u-day">D09</span><span class="u-icon" aria-hidden="true">🗝️</span><span class="u-name">SSH keys</span></li>
+          <li class="unit locked finale"><i class="led"></i><span class="u-day">D10</span><span class="u-icon" aria-hidden="true">💾</span><span class="u-name">Disk &amp; cron</span><em>Finale</em></li>
         </ol>
       </div>
-      <p class="rack-legend"><span><i class="led"></i>Broken</span><span><i class="led ok"></i>Fixed by you</span></p>
+      <p class="rack-legend"><span><i class="led ok"></i>Live: tap to read the story</span><span><i class="led"></i>Not out yet</span></p>
     </section>
 
     <section id="play" aria-labelledby="howto">
@@ -150,5 +150,79 @@
     <p>Made with <span class="heart" role="img" aria-label="love">❤️</span> by <a href="https://instagram.com/devops_with_prasanna" target="_blank" rel="noopener">@devops_with_prasanna</a> · <a href="https://ezyinfra.dev" target="_blank" rel="noopener">ezyinfra.dev</a></p>
     <p class="muted">Privacy: top 10 only. No flags or exact times are published. DM <code>HIDE</code> to stay off the board, or <code>REMOVE</code> any time to delete your data.</p>
   </footer>
+
+  <dialog class="story" id="story-1" aria-labelledby="story-1-title">
+    <div class="story-in">
+      <header class="story-head">
+        <span class="story-emoji" aria-hidden="true">🔗</span>
+        <p class="kicker">Day 1 · Symlinks</p>
+        <h2 id="story-1-title">Roll back the bad deploy</h2>
+        <form method="dialog"><button class="story-x" aria-label="Close">✕</button></form>
+      </header>
+      <div class="story-body">
+        <p>It's your first real day at <b>StartupX</b>. Coffee in hand, laptop open, and then your phone buzzes.</p>
+        <div class="chat"><p class="msg-meta">📱 9:00 AM · Your lead</p><p class="msg them">Last night's deploy broke the website. Customers see an error page. Roll it back to the last good release. It's one command, I promise.</p></div>
+        <p>The site runs from <code>/opt/startupx/current</code>, a shortcut (a <i>symlink</i>) that points at one of many release folders. A deploy log says which releases passed their health check. Careful: last night might not be the only bad deploy.</p>
+        <div class="mission"><b>🎯 Your mission</b><p>Point <code>current</code> back at the newest release that passed its health check. Don't copy or delete anything.</p></div>
+        <div class="tools"><b>🧰 You'll use</b><div><code>ls -l</code><code>cat</code><code>ln -s</code></div></div>
+      </div>
+      <footer class="story-foot">
+        <p>The lab link is in the <b>first comment</b> of the Day 1 Reel.</p>
+        <a class="btn grad" href="https://instagram.com/devops_with_prasanna" target="_blank" rel="noopener">Find the Reel on Instagram</a>
+      </footer>
+    </div>
+  </dialog>
+  <dialog class="story" id="story-2" aria-labelledby="story-2-title">
+    <div class="story-in">
+      <header class="story-head">
+        <span class="story-emoji" aria-hidden="true">🕵️</span>
+        <p class="kicker">Day 2 · Pipes</p>
+        <h2 id="story-2-title">Who's attacking our login?</h2>
+        <form method="dialog"><button class="story-x" aria-label="Close">✕</button></form>
+      </header>
+      <div class="story-body">
+        <p>Day 2. The website is back up, you're feeling good, and then the security team pings you.</p>
+        <div class="chat"><p class="msg-meta">📱 10:12 AM · Your lead</p><p class="msg them">Customers are getting locked out. We think someone spent all of yesterday trying passwords on our login page. Find out who so we can block them.</p></div>
+        <p>The web server wrote down every request: about <b>5,000 lines</b>. Reading them one by one would take all day, so you'll chain small commands with the pipe <code>|</code> and let Linux do the counting. Watch out: the busiest visitor isn't always the bad guy.</p>
+        <div class="mission"><b>🎯 Your mission</b><p>Find the IP address with the most failed logins and save it to <code>~/answer.txt</code>.</p></div>
+        <div class="tools"><b>🧰 You'll use</b><div><code>grep</code><code>wc -l</code><code>cut</code><code>sort</code><code>uniq -c</code><code>head</code></div></div>
+      </div>
+      <footer class="story-foot">
+        <p>The lab link is in the <b>first comment</b> of the Day 2 Reel.</p>
+        <a class="btn grad" href="https://instagram.com/devops_with_prasanna" target="_blank" rel="noopener">Find the Reel on Instagram</a>
+      </footer>
+    </div>
+  </dialog>
+  <dialog class="story" id="story-3" aria-labelledby="story-3-title">
+    <div class="story-in">
+      <header class="story-head">
+        <span class="story-emoji" aria-hidden="true">🔑</span>
+        <p class="kicker">Day 3 · find + grep</p>
+        <h2 id="story-3-title">The leaked API key</h2>
+        <form method="dialog"><button class="story-x" aria-label="Close">✕</button></form>
+      </header>
+      <div class="story-body">
+        <p>Day 3. You've blocked the attacker. Ten minutes later, Slack lights up red.</p>
+        <div class="chat"><p class="msg-meta">📱 11:47 AM · Your lead</p><p class="msg them">An intern pasted our live payment API key into a config file and pushed it this morning. We have 500 config files. Find it before someone else does!</p></div>
+        <p>Here's the twist: the intern isn't the first to do this. A few old keys, revoked last month, are still lying around, and they look exactly the same. Only <b>one</b> key leaked <b>today</b>.</p>
+        <div class="mission"><b>🎯 Your mission</b><p>Find the key that leaked today and save it to <code>~/answer.txt</code> so we can revoke it.</p></div>
+        <div class="tools"><b>🧰 You'll use</b><div><code>find -name</code><code>find -mtime</code><code>grep -r</code><code>cat</code></div></div>
+      </div>
+      <footer class="story-foot">
+        <p>The lab link is in the <b>first comment</b> of the Day 3 Reel.</p>
+        <a class="btn grad" href="https://instagram.com/devops_with_prasanna" target="_blank" rel="noopener">Find the Reel on Instagram</a>
+      </footer>
+    </div>
+  </dialog>
+
+  <script>
+    // Tap a live day to open its story; tap outside the card (the backdrop) to close it.
+    for (const b of document.querySelectorAll("[data-story]")) {
+      b.addEventListener("click", () => document.getElementById(b.dataset.story).showModal());
+    }
+    for (const d of document.querySelectorAll("dialog.story")) {
+      d.addEventListener("click", (e) => { if (e.target === d) d.close(); });
+    }
+  </script>
 </body>
 </html>
