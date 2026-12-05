@@ -6,7 +6,7 @@
 //        An empty reply means "not a game message, don't answer".
 //   GET  /linux-leaderboard/leaderboard.json public, privacy-filtered leaderboard
 import { flag, normalize } from "./flag.js";
-import { DAYS, buildLeaderboard, score } from "./leaderboard.js";
+import { DAYS, buildLeaderboard, launchMs, score } from "./leaderboard.js";
 
 const BOARD_URL = "https://back-to-basics.ezyinfra.dev/linux-leaderboard";
 const FLAG_RE = /\bB2B-D(\d{2})-([0-9a-f]{8})\b/i;
@@ -117,6 +117,15 @@ export async function handleMessage(db, handle, message, ts) {
       `🎉 Your Day 0 practice flag works, @${handle}! Day 0 doesn't earn points or put you on the leaderboard. ` +
       `Scoring starts with Day 1: solve it and DM that flag the same way. Leaderboard: ${BOARD_URL}`
     );
+  }
+
+  // A day only opens when its Reel goes live: an early flag is not stored.
+  const launch = launchMs(day);
+  if (Date.parse(ts) < launch) {
+    const opens = new Date(launch).toLocaleString("en-GB", {
+      timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit",
+    });
+    return `⏳ Day ${day} isn't open yet, @${handle}. It opens on ${opens} IST. Send this flag again after that.`;
   }
 
   const res = await db
