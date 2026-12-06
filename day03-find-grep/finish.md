@@ -15,9 +15,9 @@ echo "your_instagram_handle" > ~/handle.txt
 getflag
 ```
 
-DM the flag to **@devops_with_prasanna** on Instagram before 10 AM IST the next day.
+DM the flag to **@devops_with_prasanna** on Instagram before the next challenge opens.
 You'll be added to the leaderboard. Add `NICK: yourname` to use a nickname, or `HIDE` to stay off the board, e.g. `B2B-D03-1a2b3c4d HIDE`.
 
 Check the leaderboard: https://back-to-basics.ezyinfra.dev/linux-leaderboard
 
-See you tomorrow for Day 4!
+See you on 11 Dec at 10 AM IST for Day 4!

@@ -4,7 +4,7 @@ You just got hired as the new **junior DevOps engineer at StartupX**. Before the
 
 This lab is **practice only**. It takes about 5 minutes and **doesn't count** for points or the leaderboard. It shows you how every day of the challenge works:
 
-1. 🎬 **Watch the Reel.** Every day at 10 AM IST, a short Reel teaches one Linux topic. The first comment has the lab link.
+1. 🎬 **Watch the Reel.** Every other day at 10 AM IST, a short Reel teaches one Linux topic. The first comment has the lab link.
 2. 🖥️ **Open the lab.** You get a real Ubuntu server right here in your browser. The black panel on the right is its terminal. Click it and type commands there.
 3. 🔧 **Fix or find something.** Each lab breaks or hides something on the server. Use what the Reel taught you.
 4. ✅ **Click Check.** It tells you whether you've solved it.

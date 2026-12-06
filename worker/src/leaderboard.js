@@ -4,15 +4,16 @@
 export const DAYS = 10;
 const POINTS_PER_DAY = 10;
 const EARLY_POINTS = 15;
-// Day 1's Reel goes live at 10:00 IST (UTC+05:30) on 5 Dec 2026, then one day per day at the same time.
+// Day 1's Reel goes live at 10:00 IST (UTC+05:30) on 5 Dec 2026, then a new day every other day at the same time
+// (Day 2: 7 Dec, Day 3: 9 Dec, ... Day 10: 23 Dec).
 // Solving within the first 3 hours (10:00-13:00 IST on that day's launch date) earns EARLY_POINTS.
 const DAY1_LAUNCH_MS = Date.parse("2026-12-05T10:00:00+05:30");
-const DAY_MS = 24 * 60 * 60 * 1000;
+const LAUNCH_GAP_MS = 2 * 24 * 60 * 60 * 1000;
 const EARLY_WINDOW_MS = 3 * 60 * 60 * 1000;
 
 // Epoch ms when a day's Reel goes live. Flags for a day are not accepted before this.
 export function launchMs(day) {
-  return DAY1_LAUNCH_MS + (day - 1) * DAY_MS;
+  return DAY1_LAUNCH_MS + (day - 1) * LAUNCH_GAP_MS;
 }
 
 function pointsFor(day, ts) {
