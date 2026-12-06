@@ -1,9 +1,9 @@
 # 🐧 Back to Basics: Linux — 10-Day Challenge
 
-> **You just joined StartupX as a junior DevOps engineer. Every day, something on the server breaks. Can you fix it?**
+> **You just joined StartupX as a junior DevOps engineer. Every other day, something on the server breaks. Can you fix it?**
 
 A free, hands-on Linux series by [@devops_with_prasanna](https://instagram.com/devops_with_prasanna).
-Every day: a short Reel teaches one topic → you get a broken server in your browser → you fix it → you get a flag → you DM the flag → you climb the leaderboard.
+Every challenge: a short Reel teaches one topic → you get a broken server in your browser → you fix it → you get a flag → you DM the flag → you climb the leaderboard.
 
 No install. No account needed. Just a browser.
 
@@ -11,7 +11,7 @@ No install. No account needed. Just a browser.
 
 ## 🎮 How to play
 
-1. **Watch the day's Reel** on Instagram that will be released at 10 AM daily.
+1. **Watch the day's Reel** on Instagram released at 10 AM IST every other day (Day 1: 5 Dec, Day 2: 7 Dec, Day 3: 9 Dec, …).
 2. **First Comment will be the link to playground** - Grab that link
 3. **Open the lab** on Killercoda. You get a real Ubuntu server in your browser.
 4. **Set your handle** first (instructions are in the lab):
@@ -23,7 +23,7 @@ No install. No account needed. Just a browser.
    ```bash
    getflag
    ```
-7. **DM the flag** to [@devops_with_prasanna](https://instagram.com/devops_with_prasanna) before 10 AM IST next day.
+7. **DM the flag** to [@devops_with_prasanna](https://instagram.com/devops_with_prasanna) before the next challenge opens.
 
 Every flag is unique to your handle, so you can't copy a friend's. 😉
 
