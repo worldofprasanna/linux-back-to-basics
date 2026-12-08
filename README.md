@@ -39,9 +39,9 @@ Every flag is unique to your handle, so you can't copy a friend's. 😉
 | 1 | Symlinks & where apps live | Last night's deploy broke the website. Roll it back |
 | 2 | Pipes (`grep`, `sort`, `uniq`) | Someone is attacking our login page. Who? |
 | 3 | `find` + `grep` | An intern leaked a live API key in 1 of 500 files |
-| 4 | Files & archives (`tar`) | Restore yesterday's backup to the right place |
+| 4 | Processes (`top`, `ps`, `kill`) | The server is crawling, and the CPU hog keeps coming back |
 | 5 | Users, groups & permissions | A new dev can't write to the shared folder |
-| 6 | Processes, CPU & memory | The server is crawling. Who's eating it? |
+| 6 | Files & archives (`tar`) | Restore yesterday's backup to the right place |
 | 7 | Services & logs | nginx won't start. Read the logs, fix it |
 | 8 | Networking & ports | The app runs, but nobody can reach it |
 | 9 | SSH | Log in to the second server with a key, then lock it down |

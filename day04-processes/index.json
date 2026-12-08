@@ -1,0 +1,30 @@
+{
+  "title": "Day 4: The Process That Won't Die (top, ps, kill)",
+  "description": "The server is crawling. Find the CPU hog and stop it for good, even though something keeps bringing it back.",
+  "details": {
+    "intro": {
+      "text": "intro.md",
+      "foreground": "foreground.sh",
+      "background": "background.sh"
+    },
+    "steps": [
+      {
+        "title": "Stop the CPU hog for good",
+        "text": "step1/text.md",
+        "verify": "step1/verify.sh"
+      }
+    ],
+    "finish": {
+      "text": "finish.md"
+    },
+    "assets": {
+      "host01": [
+        {"file": "getflag.sh", "target": "/root/.b2b/", "chmod": "+x"},
+        {"file": "check.sh", "target": "/root/.b2b/", "chmod": "+x"}
+      ]
+    }
+  },
+  "backend": {
+    "imageid": "ubuntu"
+  }
+}
