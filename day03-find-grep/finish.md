@@ -20,4 +20,4 @@ You'll be added to the leaderboard. Add `NICK: yourname` to use a nickname, or `
 
 Check the leaderboard: https://back-to-basics.ezyinfra.dev/linux-leaderboard
 
-See you on 11 Dec at 10 AM IST for Day 4!
+Next up, on 11 Dec at 10 AM IST: the server is crawling, and the process eating the CPU won't stay dead. See you on Day 4.

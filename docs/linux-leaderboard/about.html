@@ -71,9 +71,9 @@
           <li><button class="unit live" type="button" data-story="story-1"><i class="led"></i><span class="u-day">D01</span><span class="u-icon" aria-hidden="true">🔗</span><span class="u-name">Roll back the bad deploy</span><span class="u-go" aria-hidden="true">Play →</span></button></li>
           <li><button class="unit live" type="button" data-story="story-2"><i class="led"></i><span class="u-day">D02</span><span class="u-icon" aria-hidden="true">🕵️</span><span class="u-name">Who's attacking our login?</span><span class="u-go" aria-hidden="true">Play →</span></button></li>
           <li><button class="unit live" type="button" data-story="story-3"><i class="led"></i><span class="u-day">D03</span><span class="u-icon" aria-hidden="true">🔑</span><span class="u-name">The leaked API key</span><span class="u-go" aria-hidden="true">Play →</span></button></li>
-          <li class="unit locked"><i class="led"></i><span class="u-day">D04</span><span class="u-icon" aria-hidden="true">📦</span><span class="u-name">Backups</span></li>
+          <li><button class="unit live" type="button" data-story="story-4"><i class="led"></i><span class="u-day">D04</span><span class="u-icon" aria-hidden="true">🧟</span><span class="u-name">The process that won't die</span><span class="u-go" aria-hidden="true">Play →</span></button></li>
           <li class="unit locked"><i class="led"></i><span class="u-day">D05</span><span class="u-icon" aria-hidden="true">🔐</span><span class="u-name">Permissions</span></li>
-          <li class="unit locked"><i class="led"></i><span class="u-day">D06</span><span class="u-icon" aria-hidden="true">⚙️</span><span class="u-name">Processes</span></li>
+          <li class="unit locked"><i class="led"></i><span class="u-day">D06</span><span class="u-icon" aria-hidden="true">📦</span><span class="u-name">Backups</span></li>
           <li class="unit locked"><i class="led"></i><span class="u-day">D07</span><span class="u-icon" aria-hidden="true">🌐</span><span class="u-name">Services</span></li>
           <li class="unit locked"><i class="led"></i><span class="u-day">D08</span><span class="u-icon" aria-hidden="true">📡</span><span class="u-name">Networking</span></li>
           <li class="unit locked"><i class="led"></i><span class="u-day">D09</span><span class="u-icon" aria-hidden="true">🗝️</span><span class="u-name">SSH keys</span></li>
@@ -210,6 +210,27 @@
       </div>
       <footer class="story-foot">
         <p>The lab link is in the <b>first comment</b> of the Day 3 Reel.</p>
+        <a class="btn grad" href="https://instagram.com/devops_with_prasanna" target="_blank" rel="noopener">Find the Reel on Instagram</a>
+      </footer>
+    </div>
+  </dialog>
+  <dialog class="story" id="story-4" aria-labelledby="story-4-title">
+    <div class="story-in">
+      <header class="story-head">
+        <span class="story-emoji" aria-hidden="true">🧟</span>
+        <p class="kicker">Day 4 · Processes</p>
+        <h2 id="story-4-title">The process that won't die</h2>
+        <form method="dialog"><button class="story-x" aria-label="Close">✕</button></form>
+      </header>
+      <div class="story-body">
+        <p>Day 4. The key is revoked, and you finally get a quiet morning. Then the support inbox fills up.</p>
+        <div class="chat"><p class="msg-meta">📱 10:05 AM · Your lead</p><p class="msg them">The website takes forever to load. Something is eating all the CPU on the server. Find it and stop it. And make sure it stays stopped!</p></div>
+        <p>Finding the hog is the easy part. Kill it, and a few seconds later it's back with a brand new ID. Every process on Linux has a <b>parent</b> that started it, and some parents restart their children when they die.</p>
+        <div class="mission"><b>🎯 Your mission</b><p>Stop the CPU hog for good, so nothing can bring it back.</p></div>
+        <div class="tools"><b>🧰 You'll use</b><div><code>top</code><code>kill</code><code>ps</code></div></div>
+      </div>
+      <footer class="story-foot">
+        <p>The lab link is in the <b>first comment</b> of the Day 4 Reel.</p>
         <a class="btn grad" href="https://instagram.com/devops_with_prasanna" target="_blank" rel="noopener">Find the Reel on Instagram</a>
       </footer>
     </div>
