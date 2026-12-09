@@ -24,4 +24,4 @@ You'll be added to the leaderboard. Add `NICK: yourname` to use a nickname, or `
 
 Check the leaderboard: https://back-to-basics.ezyinfra.dev/linux-leaderboard
 
-See you on 13 Dec at 10 AM IST for Day 5!
+See you on Mon 14 Dec at 6 PM IST for Day 5!

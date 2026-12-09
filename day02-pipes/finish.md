@@ -20,4 +20,4 @@ You'll be added to the leaderboard. Add `NICK: yourname` to use a nickname, or `
 
 Check the leaderboard: https://back-to-basics.ezyinfra.dev/linux-leaderboard
 
-Next up, on 9 Dec at 10 AM IST: an intern leaked a live API key in one of our 500 config files. See you on Day 3.
+Next up, on Wed 9 Dec at 6 PM IST: an intern leaked a live API key in one of our 500 config files. See you on Day 3.

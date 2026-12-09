@@ -1,6 +1,6 @@
 # 🐧 Back to Basics: Linux — 10-Day Challenge
 
-> **You just joined StartupX as a junior DevOps engineer. Every other day, something on the server breaks. Can you fix it?**
+> **You just joined StartupX as a junior DevOps engineer. Every Monday, Wednesday and Friday, something on the server breaks. Can you fix it?**
 
 A free, hands-on Linux series by [@devops_with_prasanna](https://instagram.com/devops_with_prasanna).
 Every challenge: a short Reel teaches one topic → you get a broken server in your browser → you fix it → you get a flag → you DM the flag → you climb the leaderboard.
@@ -11,7 +11,7 @@ No install. No account needed. Just a browser.
 
 ## 🎮 How to play
 
-1. **Watch the day's Reel** on Instagram released at 10 AM IST every other day (Day 1: 5 Dec, Day 2: 7 Dec, Day 3: 9 Dec, …).
+1. **Watch the day's Reel** on Instagram released at 6 PM IST every Monday, Wednesday and Friday (Day 3: Wed 9 Dec, Day 4: Fri 11 Dec, Day 5: Mon 14 Dec, …).
 2. **First Comment will be the link to playground** - Grab that link
 3. **Open the lab** on Killercoda. You get a real Ubuntu server in your browser.
 4. **Set your handle** first (instructions are in the lab):
@@ -56,7 +56,7 @@ Labs open in order. Each one is built to take 15–20 minutes.
 Live leaderboard: **https://back-to-basics.ezyinfra.dev/linux-leaderboard**
 
 **Scoring**
-- ⚡ 15 points if you solve a day within 3 hours of its release (10 AM – 1 PM IST, the same day)
+- ⚡ 15 points if you solve a day within 3 hours of its release (6 PM – 9 PM IST, the same day)
 - ✅ 10 points for solving it any time after that
 - 🔥 Finish all 10 days to join the **Finishers' Wall**
 

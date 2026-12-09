@@ -119,16 +119,17 @@ test("players are shown by default; HIDE removes them, nickname, no flags or tim
   assert.ok(!text.includes("shy") && !text.includes("B2B-") && !text.includes("T15:"));
 });
 
-test("scoring: 15 points within 10:00-13:00 IST on the launch day, 10 after; ties by earliest latest solve", async () => {
+test("scoring: 15 points within 3 hours of launch, 10 after; ties by earliest latest solve", async () => {
   const env = newEnv();
-  // Day 1 launches 2026-12-05 10:00 IST, Day 3 launches 2026-12-09 10:00 IST (every other day).
+  // Day 1 launched 2026-12-05 10:00 IST; from Day 3 on, days launch at 18:00 IST on Mon/Wed/Fri.
   const subs = [
     ["early", 1, "2026-12-05T10:00:00+05:30"], // window opens: 15
     ["edge", 1, "2026-12-05T12:59:59+05:30"], // last second of the window: 15
     ["late", 1, "2026-12-05T13:00:00+05:30"], // window closed: 10
     ["nextday", 1, "2026-12-06T11:00:00+05:30"], // inside 10-13 but not Day 1's launch date: 10
-    ["d3early", 3, "2026-12-09T11:30:00+05:30"], // Day 3's own window: 15
-    ["d3late", 3, "2026-12-10T11:30:00+05:30"], // the day after Day 3 launched: 10
+    ["d3early", 3, "2026-12-09T20:59:59+05:30"], // Day 3 window is 18:00-21:00 IST: 15
+    ["d3late", 3, "2026-12-09T21:00:00+05:30"], // Day 3 window closed: 10
+    ["d5early", 5, "2026-12-14T18:30:00+05:30"], // Day 5 opens Mon 14 Dec 18:00 (no weekend release): 15
     ["utcearly", 1, "2026-12-05T05:00:00Z"], // UTC timestamp = 10:30 IST: 15
     ["utc10am", 1, "2026-12-05T10:00:00Z"], // 10 AM UTC = 15:30 IST, window closed: 10
   ];
@@ -136,7 +137,7 @@ test("scoring: 15 points within 10:00-13:00 IST on the launch day, 10 after; tie
   const b = await board(env);
   const pts = Object.fromEntries(b.top10.map((p) => [p.name, p.points]));
   assert.deepEqual(pts, {
-    early: 15, edge: 15, d3early: 15, utcearly: 15, late: 10, nextday: 10, d3late: 10, utc10am: 10,
+    early: 15, edge: 15, d3early: 15, d5early: 15, utcearly: 15, late: 10, nextday: 10, d3late: 10, utc10am: 10,
   });
   assert.deepEqual(b.top10.slice(0, 3).map((p) => p.name), ["early", "utcearly", "edge"]);
 });
@@ -147,8 +148,10 @@ test("a flag sent before its day launches is refused and not stored", async () =
   assert.match(early.reply, /Day 1 isn't open yet.*5 Dec.*10:00 IST/);
   const d2 = await dm(env, "eager", await flag("eager", 2), "2026-12-06T11:00:00+05:30");
   assert.match(d2.reply, /Day 2 isn't open yet.*7 Dec.*10:00 IST/);
-  const d3 = await dm(env, "eager", await flag("eager", 3), "2026-12-08T11:00:00+05:30");
-  assert.match(d3.reply, /Day 3 isn't open yet.*9 Dec.*10:00 IST/);
+  const d3 = await dm(env, "eager", await flag("eager", 3), "2026-12-09T17:59:59+05:30");
+  assert.match(d3.reply, /Day 3 isn't open yet.*9 Dec.*18:00 IST/);
+  const d5 = await dm(env, "eager", await flag("eager", 5), "2026-12-12T18:30:00+05:30");
+  assert.match(d5.reply, /Day 5 isn't open yet.*14 Dec.*18:00 IST/);
   assert.equal(env.DB.sql.prepare("SELECT COUNT(*) AS n FROM submissions").get().n, 0);
   assert.equal(env.DB.sql.prepare("SELECT COUNT(*) AS n FROM players").get().n, 0);
   assert.match((await dm(env, "eager", await flag("eager", 1), "2026-12-05T10:00:00+05:30")).reply, /Day 1 solved/);
