@@ -106,6 +106,8 @@ h1 { margin: 0; font-size: clamp(36px, 7.5vw, 64px); font-weight: 800; line-heig
 .btn.solid:hover { background: #f5f3ff; }
 .btn.grad { border: 0; background: linear-gradient(135deg, var(--violet), var(--magenta)); color: #fff; box-shadow: 0 8px 22px -10px var(--magenta); }
 .btn.small { padding: 6px 12px; font-size: 13px; }
+.btn.ghost { border-color: #ddd6fe; background: #fff; color: var(--violet); backdrop-filter: none; }
+.btn.ghost:hover { background: #f5f3ff; }
 .ig { width: 18px; height: 18px; flex: none; }
 
 .live { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; padding: 6px 12px; border-radius: 999px; background: rgb(255 255 255 / .14); border: 1px solid rgb(255 255 255 / .25); backdrop-filter: blur(6px); white-space: nowrap; }
@@ -234,6 +236,7 @@ footer p { margin: 6px 0; }
 /* Days not released yet: red LED, dimmed */
 .unit.locked { color: #9d94c4; }
 .unit.locked .led { box-shadow: 0 0 6px var(--red); }
+.unit.locked .u-go { display: none; }
 .unit.finale { border-color: #b45309; background: linear-gradient(180deg, #3a2550, #2a1c42); }
 .unit.finale em { margin-left: auto; padding: 2px 10px; border-radius: 999px; background: var(--gold); color: #1c1407; font-size: 12px; font-style: normal; font-weight: 700; }
 .rack-legend { display: flex; flex-wrap: wrap; gap: 18px; margin: 12px 4px 0; font-size: 14px; color: var(--muted); }
@@ -261,6 +264,7 @@ body:has(dialog[open]) { overflow: hidden; }
 .tools code { padding: 3px 9px; border-radius: 8px; background: var(--rack); color: #ede9fe; }
 .story-foot { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 16px 22px 22px; border-top: 1px solid var(--line); }
 .story-foot p { margin: 0; color: var(--muted); font-size: 15px; }
+.story-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 
 /* How to play: four steps */
 .howto { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
