@@ -20,7 +20,7 @@ DM the flag (it starts with `B2B-D00-`) to **@devops_with_prasanna** on Instagra
 > Day 0 is practice: it **doesn't earn points** and won't put you on the leaderboard. Scoring starts on Day 1.
 
 Every real day, you'll:
-- ⚡ get **15 points** if you DM the flag within 3 hours of the 10 AM IST release
+- ⚡ get **15 points** if you DM the flag within 3 hours of the 6 PM IST release
 - ✅ get **10 points** if you send it later
 
 Leaderboard: https://back-to-basics.ezyinfra.dev/linux-leaderboard
