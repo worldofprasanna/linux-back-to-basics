@@ -40,8 +40,8 @@ Every flag is unique to your handle, so you can't copy a friend's. 😉
 | 2 | Pipes (`grep`, `sort`, `uniq`) | Someone is attacking our login page. Who? |
 | 3 | `find` + `grep` | An intern leaked a live API key in 1 of 500 files |
 | 4 | Processes (`top`, `ps`, `kill`) | The server is crawling, and the CPU hog keeps coming back |
-| 5 | Users, groups & permissions | A new dev can't write to the shared folder |
-| 6 | Files & archives (`tar`) | Restore yesterday's backup to the right place |
+| 5 | Signals & `trap` (`kill -HUP`, `kill`, `kill -9`) | The sale is over: your lead, your manager and the CTO each need a different signal |
+| 6 | Users, groups & permissions | A new dev can't write to the shared folder |
 | 7 | Services & logs | nginx won't start. Read the logs, fix it |
 | 8 | Networking & ports | The app runs, but nobody can reach it |
 | 9 | SSH | Log in to the second server with a key, then lock it down |

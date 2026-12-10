@@ -72,8 +72,8 @@
           <li><button class="unit locked" type="button" data-story="story-2" data-launch="2026-12-07T10:00:00+05:30" disabled><i class="led"></i><span class="u-day">D02</span><span class="u-icon" aria-hidden="true">🕵️</span><span class="u-name">Who's attacking our login?</span><span class="u-go" aria-hidden="true">Play →</span></button></li>
           <li><button class="unit locked" type="button" data-story="story-3" data-launch="2026-12-09T18:00:00+05:30" disabled><i class="led"></i><span class="u-day">D03</span><span class="u-icon" aria-hidden="true">🔑</span><span class="u-name">The leaked API key</span><span class="u-go" aria-hidden="true">Play →</span></button></li>
           <li><button class="unit locked" type="button" data-story="story-4" data-launch="2026-12-11T18:00:00+05:30" disabled><i class="led"></i><span class="u-day">D04</span><span class="u-icon" aria-hidden="true">🧟</span><span class="u-name">The process that won't die</span><span class="u-go" aria-hidden="true">Play →</span></button></li>
-          <li class="unit locked"><i class="led"></i><span class="u-day">D05</span><span class="u-icon" aria-hidden="true">🔐</span><span class="u-name">Permissions</span></li>
-          <li class="unit locked"><i class="led"></i><span class="u-day">D06</span><span class="u-icon" aria-hidden="true">📦</span><span class="u-name">Backups</span></li>
+          <li><button class="unit locked" type="button" data-story="story-5" data-launch="2026-12-14T18:00:00+05:30" disabled><i class="led"></i><span class="u-day">D05</span><span class="u-icon" aria-hidden="true">🚦</span><span class="u-name">The sale is over</span><span class="u-go" aria-hidden="true">Play →</span></button></li>
+          <li class="unit locked"><i class="led"></i><span class="u-day">D06</span><span class="u-icon" aria-hidden="true">🔐</span><span class="u-name">Permissions</span></li>
           <li class="unit locked"><i class="led"></i><span class="u-day">D07</span><span class="u-icon" aria-hidden="true">🌐</span><span class="u-name">Services</span></li>
           <li class="unit locked"><i class="led"></i><span class="u-day">D08</span><span class="u-icon" aria-hidden="true">📡</span><span class="u-name">Networking</span></li>
           <li class="unit locked"><i class="led"></i><span class="u-day">D09</span><span class="u-icon" aria-hidden="true">🗝️</span><span class="u-name">SSH keys</span></li>
@@ -243,6 +243,34 @@
         <div class="story-actions">
           <a class="btn grad" href="https://instagram.com/devops_with_prasanna" target="_blank" rel="noopener">Watch the Reel</a>
           <a class="btn ghost" href="https://killercoda.com/devopswithprasanna/scenario/day04-processes" target="_blank" rel="noopener">Start the lab on Linux environment</a>
+        </div>
+      </footer>
+    </div>
+  </dialog>
+  <dialog class="story" id="story-5" aria-labelledby="story-5-title">
+    <div class="story-in">
+      <header class="story-head">
+        <span class="story-emoji" aria-hidden="true">🚦</span>
+        <p class="kicker">Day 5 · Signals</p>
+        <h2 id="story-5-title">The sale is over</h2>
+        <form method="dialog"><button class="story-x" aria-label="Close">✕</button></form>
+      </header>
+      <div class="story-body">
+        <p>Day 5. The year-end sale ends tonight, and three people walk up to your desk, one after another.</p>
+        <div class="chat">
+          <p class="msg-meta">🧑‍💻 11:40 PM · Team lead</p><p class="msg them">I switched the offer service to maintenance mode in its config. Make it pick that up, but don't restart it. It's holding customers' orders.</p>
+          <p class="msg-meta">🧑‍💼 11:52 PM · Manager</p><p class="msg them">Then shut it down, but only after it finishes the orders it has. Not one paid order lost.</p>
+          <p class="msg-meta">👔 11:58 PM · CTO</p><p class="msg them">Wait, why is the 2020 Gold Offer still running?! It's giving away 70% off. Stop it immediately!</p>
+        </div>
+        <p>All three jobs use <code>kill</code>, but each needs a different <b>signal</b>. And the offer service doesn't know how to shut down cleanly yet, so you'll write the <code>trap</code> that teaches it.</p>
+        <div class="mission"><b>🎯 Your mission</b><p>Reload the offer service, give it a clean shutdown with your own trap, then stop the 2020 gold offer for good.</p></div>
+        <div class="tools"><b>🧰 You'll use</b><div><code>pgrep</code><code>kill -HUP</code><code>trap</code><code>kill</code><code>kill -9</code><code>tail -f</code></div></div>
+      </div>
+      <footer class="story-foot">
+        <p>Watch the Day 5 Reel, then solve the lab and DM your flag.</p>
+        <div class="story-actions">
+          <a class="btn grad" href="https://instagram.com/devops_with_prasanna" target="_blank" rel="noopener">Watch the Reel</a>
+          <a class="btn ghost" href="https://killercoda.com/devopswithprasanna/scenario/day05-signals" target="_blank" rel="noopener">Start the lab on Linux environment</a>
         </div>
       </footer>
     </div>

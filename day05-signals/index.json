@@ -1,0 +1,53 @@
+{
+  "title": "Day 5: The Sale Is Over (signals and trap)",
+  "description": "The year-end sale ends tonight. Your lead, your manager and the CTO each need something different from the offer services: reload, a clean shutdown you build with trap, and an immediate stop.",
+  "details": {
+    "intro": {
+      "text": "intro.md",
+      "foreground": "foreground.sh",
+      "background": "background.sh"
+    },
+    "steps": [
+      {
+        "title": "Team lead: reload, don't restart",
+        "text": "step1/text.md",
+        "verify": "step1/verify.sh"
+      },
+      {
+        "title": "Manager: teach it to shut down cleanly (trap)",
+        "text": "step2/text.md",
+        "verify": "step2/verify.sh"
+      },
+      {
+        "title": "Manager: now shut it down",
+        "text": "step3/text.md",
+        "verify": "step3/verify.sh"
+      },
+      {
+        "title": "CTO: stop the 2020 gold offer, now",
+        "text": "step4/text.md",
+        "verify": "step4/verify.sh"
+      }
+    ],
+    "finish": {
+      "text": "finish.md"
+    },
+    "assets": {
+      "host01": [
+        {
+          "file": "getflag.sh",
+          "target": "/root/.b2b/",
+          "chmod": "+x"
+        },
+        {
+          "file": "check.sh",
+          "target": "/root/.b2b/",
+          "chmod": "+x"
+        }
+      ]
+    }
+  },
+  "backend": {
+    "imageid": "ubuntu"
+  }
+}

@@ -24,4 +24,4 @@ You'll be added to the leaderboard. Add `NICK: yourname` to use a nickname, or `
 
 Check the leaderboard: https://back-to-basics.ezyinfra.dev/linux-leaderboard
 
-See you on Mon 14 Dec at 6 PM IST for Day 5!
+Next up, on Mon 14 Dec at 6 PM IST: the year-end sale ends, and you'll shut it down with three different signals. See you on Day 5.
