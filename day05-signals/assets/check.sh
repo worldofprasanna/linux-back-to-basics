@@ -1,14 +1,16 @@
 #!/bin/bash
-# Shared by the four steps' verify.sh and getflag. Exit 0 = solved. End-state checks only.
+# Shared by the three steps' verify.sh and getflag. Exit 0 = solved. End-state checks only.
 #   check.sh 1   team lead: offer-service re-read its config (SIGHUP) with MAINTENANCE=on, same PID
-#   check.sh 2   manager:   offer-service has loaded a SIGTERM trap that runs finish_orders and exits
-#   check.sh 3   manager:   offer-service stopped and every accepted order was completed
-#   check.sh 4   CTO:       gold-offer-2020 is gone
-#   check.sh     all four (used by getflag)
+#   check.sh 2   manager:   offer-service loaded the learner's `trap 'finish_orders; exit 0' TERM`
+#                           from shutdown.sh, then stopped through it: every accepted order completed
+#   check.sh 3   CTO:       gold-offer-2020 is gone
+#   check.sh     all three (used by getflag)
+# offer-service records what happened in $DATA/events, so step 2 works whether the service is
+# still running or already gone.
 B2B=/root/.b2b
 OFFERS=/opt/startupx/offers
 DATA=/var/lib/startupx/offers
-HOOKS=/etc/startupx/offer-service.d
+HOOK=/etc/startupx/offer-service.d/shutdown.sh
 svc_pid=$(sed -n 's/^svc_pid=//p' "$B2B/expected" 2>/dev/null)
 if [ -z "$svc_pid" ]; then
   echo 'The server is still being prepared. Wait a moment and try again.'
@@ -16,13 +18,15 @@ if [ -z "$svc_pid" ]; then
 fi
 
 running() { pgrep -f "^/bin/bash $OFFERS/$1\$" >/dev/null; }
+event() { grep -q "^$1 pid=$svc_pid" "$DATA/events" 2>/dev/null; }
 fresh='Start a new session to get a fresh server and try again.'
 lost_orders() {
   sort -u "$DATA/accepted" 2>/dev/null | grep -cvxFf <(sort -u "$DATA/completed" 2>/dev/null)
 }
-# The SIGTERM handler offer-service reported the last time it loaded its hooks.
+# The SIGTERM handler offer-service reported the last time it loaded its hooks, and when.
 last_hooks() { grep "^hooks pid=$svc_pid " "$DATA/events" 2>/dev/null | tail -n1; }
 term_handler() { last_hooks | sed 's/^hooks pid=[0-9]* t=[0-9]* term=//'; }
+trap_ok() { case $(term_handler) in *finish_orders*exit*) return 0 ;; esac; return 1; }
 
 step1() {
   grep -qx "reload pid=$svc_pid maintenance=on" "$DATA/events" 2>/dev/null && return 0
@@ -39,65 +43,63 @@ step1() {
   return 1
 }
 
-step2() {
-  local handler
+# Why the loaded trap isn't right yet (offer-service still running).
+explain_trap() {
+  local handler loaded written
   handler=$(term_handler)
-  if ! running offer-service; then
-    if [ "$(lost_orders)" -gt 0 ]; then
-      echo "offer-service stopped before your trap was loaded, and $(lost_orders) customer orders were lost. $fresh"
-    else
-      echo "offer-service stopped, but not through a SIGTERM trap. $fresh"
-    fi
-    return 1
+  if [ -n "$handler" ]; then
+    case $handler in
+      *finish_orders*)
+        echo 'Your trap finishes the orders, but then offer-service would keep running.'
+        echo "Add exit after finish_orders in $HOOK, then reload it again." ;;
+      *)
+        echo "A SIGTERM trap is loaded ($handler), but it doesn't call finish_orders,"
+        echo "so the orders in progress would still be lost. Fix $HOOK, then reload it again." ;;
+    esac
+    return
   fi
-  if [ -z "$handler" ]; then
-    local f newest=0 loaded
-    loaded=$(last_hooks | sed -n 's/.* t=\([0-9]*\) .*/\1/p')
-    for f in "$HOOKS"/*; do
-      if [ -f "$f" ] && [ "$(basename "$f")" != README ] && grep -q trap "$f" \
-        && [ "$(stat -c %Y "$f")" -gt "$newest" ]; then
-        newest=$(stat -c %Y "$f")
-      fi
-    done
-    if [ "$newest" = 0 ]; then
-      echo "offer-service has no SIGTERM trap yet. Write one in a new file in $HOOKS/"
-    elif [ "$newest" -gt "${loaded:-0}" ]; then
-      echo "Your hook file is there, but offer-service hasn't loaded it yet."
-      echo 'It loads hooks when it starts or reloads. Which signal makes it reload?'
-    else
-      echo 'offer-service loaded your hook file, but no SIGTERM trap came out of it.'
-      echo 'Check it for typos (quotes!) and look for errors in /var/log/startupx/offer-service.log.'
-    fi
-    return 1
+  if ! grep -q '^[[:space:]]*trap' "$HOOK" 2>/dev/null; then
+    echo "offer-service has no SIGTERM trap yet. Add a trap line at the end of $HOOK"
+    return
   fi
-  case $handler in
-    *finish_orders*exit*) return 0 ;;
-    *finish_orders*)
-      echo "Your trap finishes the orders, but then offer-service keeps running."
-      echo 'Add exit after finish_orders, then reload it again.' ;;
-    *)
-      echo "A SIGTERM trap is loaded ($handler), but it doesn't call finish_orders,"
-      echo 'so the orders in progress would still be lost. Fix it, then reload it again.' ;;
-  esac
-  return 1
+  loaded=$(last_hooks | sed -n 's/.* t=\([0-9]*\) .*/\1/p')
+  written=$(stat -c %Y "$HOOK")
+  if [ "$written" -gt "${loaded:-0}" ]; then
+    echo "Your trap is in $HOOK, but offer-service hasn't loaded it yet."
+    echo 'It loads that file when it starts or reloads. Which signal makes it reload?'
+  else
+    echo "offer-service loaded $HOOK, but no SIGTERM trap came out of it."
+    echo 'Check the line for typos (quotes!) and look for errors in /var/log/startupx/offer-service.log.'
+  fi
 }
 
-step3() {
+step2() {
   if running offer-service; then
-    echo 'offer-service is still running.'
+    if trap_ok; then
+      echo 'Your trap is loaded. Now send offer-service the "please stop" signal and watch the log.'
+    else
+      explain_trap
+    fi
     return 1
   fi
   local lost
   lost=$(lost_orders)
-  if [ "$lost" -gt 0 ]; then
-    echo "offer-service is gone, but $lost customer orders were never finished!"
-    echo "Something stopped it before your trap could run (kill -9 can't be trapped). $fresh"
-    return 1
+  if [ "$lost" -eq 0 ] && trap_ok && event finished; then
+    return 0
   fi
-  return 0
+  if [ "$lost" -gt 0 ] && trap_ok; then
+    echo "offer-service is gone, but $lost customer orders were never finished!"
+    echo "Your trap was loaded, but it never ran: kill -9 (SIGKILL) can't be trapped. $fresh"
+  elif [ "$lost" -gt 0 ]; then
+    echo "offer-service was stopped before your SIGTERM trap was loaded, and $lost customer orders were lost."
+    echo "Without a trap, SIGTERM stops a program immediately. $fresh"
+  else
+    echo "offer-service stopped, but not through a SIGTERM trap that runs finish_orders. $fresh"
+  fi
+  return 1
 }
 
-step4() {
+step3() {
   running gold-offer-2020 || return 0
   if grep -q 'graceful shutdown will take 15 minutes' /var/log/startupx/gold-offer-2020.log 2>/dev/null; then
     echo "gold-offer-2020 is still running: its \"graceful\" shutdown takes 15 minutes, and it's"
@@ -112,13 +114,5 @@ case "${1:-all}" in
   1) step1 ;;
   2) step2 ;;
   3) step3 ;;
-  4) step4 ;;
-  *)
-    # The service is gone by now, so check the trap it had loaded instead of step 2's live check.
-    step1 || exit 1
-    case $(term_handler) in
-      *finish_orders*exit*) ;;
-      *) echo 'offer-service never loaded a SIGTERM trap that runs finish_orders and exits.'; exit 1 ;;
-    esac
-    step3 && step4 ;;
+  *) step1 && step2 && step3 ;;
 esac

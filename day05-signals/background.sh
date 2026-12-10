@@ -2,8 +2,8 @@
 # Day 5 — two long-running bash services, driven by signals:
 #   offer-service    this year's sale. SIGHUP re-reads its config and re-loads the hook files
 #                    in /etc/startupx/offer-service.d/. It has NO SIGTERM handler, so a plain
-#                    kill stops it mid-order: the learner must write their own
-#                    `trap 'finish_orders; exit 0' TERM` hook, load it with SIGHUP, then send TERM.
+#                    kill stops it mid-order: the learner adds `trap 'finish_orders; exit 0' TERM`
+#                    to /etc/startupx/offer-service.d/shutdown.sh, loads it with SIGHUP, then sends TERM.
 #                    The config already says MAINTENANCE=on, but the service hasn't re-read it.
 #   gold-offer-2020  the 2020 gold offer, still running. Ignores SIGHUP; SIGTERM starts a
 #                    15-minute "graceful" shutdown, so only SIGKILL stops it immediately.
@@ -82,6 +82,7 @@ finish_orders() {
   done
   queue=()
   log "all orders finished."
+  echo "finished pid=$$" >> "$DATA/events"
 }
 
 load_config() {
@@ -141,16 +142,19 @@ while true; do
 done
 EOF
 
-cat > "$HOOKS/README" <<'EOF'
-# offer-service hooks
+# The one file the learner edits. offer-service sources it at start and on every SIGHUP.
+cat > "$HOOKS/shutdown.sh" <<'EOF'
+# offer-service shutdown hook
 #
-# offer-service loads (sources) every file in this folder when it starts,
-# and again every time it reloads (when it receives SIGHUP).
-# Put extra shell code here, for example a `trap` for a signal.
+# offer-service loads this file when it starts, and again every time it
+# reloads (when it receives SIGHUP).
 #
-# Functions you can call from a hook:
+# Right now it has no SIGTERM trap, so `kill` would stop it in the middle of
+# its orders. Add your trap on the line below. You can call this function:
+#
 #   finish_orders     complete every order in progress (it does NOT stop the service)
-#   log "message"     write a line to /var/log/startupx/offer-service.log
+#
+
 EOF
 
 # The 2020 gold offer. Should have been switched off years ago.
