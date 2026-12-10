@@ -14,19 +14,14 @@
         "verify": "step1/verify.sh"
       },
       {
-        "title": "Manager: teach it to shut down cleanly (trap)",
+        "title": "Manager: shut it down after the orders (write a trap)",
         "text": "step2/text.md",
         "verify": "step2/verify.sh"
       },
       {
-        "title": "Manager: now shut it down",
+        "title": "CTO: stop the 2020 gold offer, now",
         "text": "step3/text.md",
         "verify": "step3/verify.sh"
-      },
-      {
-        "title": "CTO: stop the 2020 gold offer, now",
-        "text": "step4/text.md",
-        "verify": "step4/verify.sh"
       }
     ],
     "finish": {

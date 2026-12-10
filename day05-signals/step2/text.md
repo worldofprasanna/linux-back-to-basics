@@ -1,38 +1,31 @@
-# Manager: teach it to shut down cleanly
+# Manager: shut it down after the orders
 
 > 🧑‍💼 *"Good, no new orders. Now shut the offer service down, but only after it finishes the orders it already has. Customers have paid for those."*
 
-Before you send anything, look at the log:
+Look at the log first:
 
 ```
 SIGTERM handler: none (a TERM signal would stop me immediately, mid-order)
 ```
 
-`offer-service` doesn't handle SIGTERM. If you `kill` it now, it dies on the spot and the paid orders are lost. You need to **teach it** what to do first.
-
-A program decides how to react to a signal with **`trap`**:
+`offer-service` doesn't handle SIGTERM yet. If you `kill` it now, it dies on the spot and the paid orders are lost. You'll teach it what to do first, with **`trap`**:
 
 ```bash
 trap '<commands to run>' <SIGNAL>
 ```
 
-Two things make this possible:
+There's one file to edit: **`/etc/startupx/offer-service.d/shutdown.sh`**. `offer-service` loads it when it starts, and again every time it **reloads**. Inside, you can call `finish_orders`, which completes every order in progress but does **not** stop the service.
 
-- `offer-service` loads extra shell code, called **hooks**, from every file in `/etc/startupx/offer-service.d/`. It does this when it starts, and again every time it **reloads**.
-- It gives hooks a function called `finish_orders`, which completes every order in progress. It does **not** stop the service.
+**Goal:** do these three things in order, then click **Check**:
 
-**Goal:** write a `trap` that, on SIGTERM, runs `finish_orders` and **then exits**. Put it in a new file in `/etc/startupx/offer-service.d/` and get `offer-service` to load it, without restarting. Then click **Check**. Don't send SIGTERM yet!
+1. Add a line to `shutdown.sh`: on **SIGTERM**, run `finish_orders` and then **exit**.
+2. Make `offer-service` reload, so it loads your trap. The log will show `SIGTERM handler: trap -- ...`.
+3. Send it SIGTERM, and watch it finish every order before it stops.
 
-<details>
-<summary>Hint 1: read the instructions on the server</summary>
-
-`cat /etc/startupx/offer-service.d/README`
-
-Curious how the service loads hooks? `cat /opt/startupx/offers/offer-service`
-</details>
+> Stopped it before the trap was loaded? Start a new session. You'll get a fresh server in a few seconds.
 
 <details>
-<summary>Hint 2: the trap line</summary>
+<summary>Hint 1: the trap line</summary>
 
 Fill in the blank. It's two commands separated by `;`:
 
@@ -42,15 +35,23 @@ trap '________; exit 0' TERM
 </details>
 
 <details>
-<summary>Hint 3: writing the file</summary>
+<summary>Hint 2: adding it to the file</summary>
 
-Use an editor: `nano /etc/startupx/offer-service.d/shutdown.sh`, type your line, then `Ctrl+O`, `Enter`, `Ctrl+X`.
+With an editor: `nano /etc/startupx/offer-service.d/shutdown.sh`, add your line at the bottom, then `Ctrl+O`, `Enter`, `Ctrl+X`.
 
-Or with `echo`. Use double quotes outside, because the trap needs single quotes inside: `echo "trap '...' TERM" > /etc/startupx/offer-service.d/shutdown.sh`
+Or with `echo`. `>>` adds to the end of the file. Use double quotes outside, because the trap needs single quotes inside:
+
+`echo "trap '...' TERM" >> /etc/startupx/offer-service.d/shutdown.sh`
 </details>
 
 <details>
-<summary>Hint 4: loading it</summary>
+<summary>Hint 3: loading it</summary>
 
-The service loads hooks when it starts or **reloads**. You already know which signal makes it reload. Then look for `SIGTERM handler:` in the log.
+You already know which signal makes `offer-service` reload. Then check the log for the `SIGTERM handler:` line before you send anything else.
+</details>
+
+<details>
+<summary>Hint 4: the last signal</summary>
+
+`kill <PID>` with no signal name sends SIGTERM, the signal your trap listens for. Watch `tail -f /var/log/startupx/offer-service.log`.
 </details>

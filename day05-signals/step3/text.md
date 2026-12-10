@@ -1,17 +1,19 @@
-# Manager: now shut it down
+# CTO: stop the 2020 gold offer, now
 
-Your trap is loaded. When `offer-service` gets SIGTERM, it will now finish its orders first and then exit.
+> 👔 *"Why is the 2020 Gold Offer still running?! It's been applying a 70% coupon to every cart. Every second costs us money. Stop it immediately."*
 
-**Goal:** send `offer-service` the "please stop" signal, and watch your trap do its job. Then click **Check**.
+`gold-offer-2020` was launched in 2020 and nobody switched it off. Its log is `/var/log/startupx/gold-offer-2020.log`.
+
+**Goal:** stop `gold-offer-2020` **immediately**. Then click **Check**.
 
 <details>
-<summary>Hint 1: which signal?</summary>
+<summary>Hint 1: try asking nicely first</summary>
 
-The one your trap listens for. `kill <PID>` with no signal name sends it.
+Send it a polite `kill <PID>` and read its log. What does it say it'll do?
 </details>
 
 <details>
-<summary>Hint 2: watch it</summary>
+<summary>Hint 2: when nice doesn't work</summary>
 
-`tail -f /var/log/startupx/offer-service.log`. You should see every order completed before it exits.
+Its old code has its own `trap` for SIGTERM (`cat /opt/startupx/offers/gold-offer-2020`). But one signal can't be trapped or ignored by any program.
 </details>
