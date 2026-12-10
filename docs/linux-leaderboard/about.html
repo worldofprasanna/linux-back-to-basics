@@ -80,7 +80,7 @@
           <li class="unit locked finale"><i class="led"></i><span class="u-day">D10</span><span class="u-icon" aria-hidden="true">💾</span><span class="u-name">Disk &amp; cron</span><em>Finale</em></li>
         </ol>
       </div>
-      <p class="rack-legend"><span><i class="led ok"></i>Live: tap to read the story</span><span><i class="led"></i>Not out yet</span></p>
+      <p class="rack-legend"><span><i class="led ok"></i>Live: tap to read the story</span><span><i class="led soon"></i>Coming soon: peek at the story</span><span><i class="led"></i>Not out yet</span></p>
     </section>
 
     <section id="play" aria-labelledby="howto">
@@ -277,14 +277,24 @@
   </dialog>
 
   <script>
-    // Days ship locked and unlock at their launch time (keep in sync with LAUNCHES in worker/src/leaderboard.js).
-    // Tap a live day to open its story; tap outside the card (the backdrop) to close it.
+    // Days ship locked and go live at their launch time (keep in sync with LAUNCHES in worker/src/leaderboard.js).
+    // Before launch, a day with a story is "soon" (yellow): its story opens, but the lab link is swapped
+    // for the launch time so nobody starts early. Tap outside the card (the backdrop) to close it.
+    const opensAt = new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
     for (const b of document.querySelectorAll("[data-story]")) {
-      b.addEventListener("click", () => document.getElementById(b.dataset.story).showModal());
-      const unlock = () => { b.disabled = false; b.classList.replace("locked", "live"); };
-      const wait = Date.parse(b.dataset.launch) - Date.now();
-      if (wait <= 0) unlock();
-      else if (wait < 2 ** 31) setTimeout(unlock, wait);
+      const story = document.getElementById(b.dataset.story);
+      const launch = Date.parse(b.dataset.launch);
+      b.addEventListener("click", () => story.showModal());
+      b.disabled = false;
+      const live = () => { b.className = "unit live"; story.classList.remove("soon"); };
+      const wait = launch - Date.now();
+      if (wait <= 0) { live(); continue; }
+      b.className = "unit soon";
+      b.querySelector(".u-go").textContent = "Soon";
+      story.classList.add("soon");
+      story.querySelector(".story-actions").insertAdjacentHTML("beforebegin",
+        `<p class="soon-note">🟡 Lab opens ${opensAt.format(launch)} IST, when the Reel drops.</p>`);
+      if (wait < 2 ** 31) setTimeout(() => { live(); b.querySelector(".u-go").textContent = "Play →"; }, wait);
     }
     for (const d of document.querySelectorAll("dialog.story")) {
       d.addEventListener("click", (e) => { if (e.target === d) d.close(); });

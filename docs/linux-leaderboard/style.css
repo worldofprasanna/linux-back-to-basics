@@ -220,14 +220,14 @@ footer p { margin: 6px 0; }
 
 /* The 10 days, drawn as a server rack */
 .rack { padding: 14px; border-radius: 18px; background: var(--rack); box-shadow: 0 20px 40px -20px rgb(25 20 47 / .6), inset 0 0 0 1px #2e2655; }
-.units { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.unit { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border-radius: 10px; background: linear-gradient(180deg, #2a2250, #221b42); border: 1px solid #362c66; color: #ede9fe; font: inherit; text-align: left; transition: border-color .2s, transform .2s; }
+.units { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.unit { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border-radius: 10px; background: linear-gradient(180deg, #2a2250, #221b42); border: 1px solid #362c66; color: #ede9fe; font: inherit; text-align: left; white-space: normal; transition: border-color .2s, transform .2s; }
 .units > li { display: flex; }
 .led { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--red); box-shadow: 0 0 10px var(--red); }
 .led.ok, .unit.live .led { background: #22c55e; box-shadow: 0 0 10px #22c55e; }
 .u-day { font-family: var(--mono); font-size: 13px; color: #a78bfa; }
 .u-icon { font-size: 20px; line-height: 1; }
-.u-name { font-weight: 600; }
+.u-name { min-width: 0; font-weight: 600; }
 /* Live days: green LED that pulses, clickable */
 .unit.live { cursor: pointer; border-color: #2f7a52; }
 .unit.live .led { animation: pulse 1.8s infinite; }
@@ -237,6 +237,14 @@ footer p { margin: 6px 0; }
 .unit.locked { color: #9d94c4; }
 .unit.locked .led { box-shadow: 0 0 6px var(--red); }
 .unit.locked .u-go { display: none; }
+/* Released on Killercoda but not on Instagram yet: yellow LED, story opens, lab link hidden */
+.led.soon, .unit.soon .led { background: var(--gold); box-shadow: 0 0 10px var(--gold); }
+.unit.soon { cursor: pointer; border-color: #8a6a1c; }
+.unit.soon:hover, .unit.soon:focus-visible { border-color: var(--gold); transform: translateY(-2px); outline: none; }
+.unit.soon .u-go { background: var(--gold); color: #1c1407; }
+.story.soon .story-foot > p:first-child, .story.soon .story-actions a[href*="killercoda"] { display: none; }
+.story-foot .soon-note { display: none; }
+.story.soon .soon-note { display: block; padding: 8px 14px; border-radius: 12px; background: #fef3c7; color: #78350f; font-weight: 600; }
 .unit.finale { border-color: #b45309; background: linear-gradient(180deg, #3a2550, #2a1c42); }
 .unit.finale em { margin-left: auto; padding: 2px 10px; border-radius: 999px; background: var(--gold); color: #1c1407; font-size: 12px; font-style: normal; font-weight: 700; }
 .rack-legend { display: flex; flex-wrap: wrap; gap: 18px; margin: 12px 4px 0; font-size: 14px; color: var(--muted); }
@@ -328,7 +336,7 @@ body:has(dialog[open]) { overflow: hidden; }
   .logo { height: 28px; }
   .sub { font-size: 16px; }
   #typer { font-size: 13px; }
-  .units { grid-template-columns: 1fr; }
+  .units { grid-template-columns: minmax(0, 1fr); }
   .newhere { flex-direction: column; align-items: flex-start; }
   .node.start, .node.end { min-width: 0; width: 100%; }
 }
