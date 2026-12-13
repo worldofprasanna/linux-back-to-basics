@@ -73,9 +73,9 @@
           <li><button class="unit locked" type="button" data-story="story-3" data-launch="2026-12-09T18:00:00+05:30" disabled><i class="led"></i><span class="u-day">D03</span><span class="u-icon" aria-hidden="true">🔑</span><span class="u-name">The leaked API key</span><span class="u-go" aria-hidden="true">Play →</span></button></li>
           <li><button class="unit locked" type="button" data-story="story-4" data-launch="2026-12-11T18:00:00+05:30" disabled><i class="led"></i><span class="u-day">D04</span><span class="u-icon" aria-hidden="true">🧟</span><span class="u-name">The process that won't die</span><span class="u-go" aria-hidden="true">Play →</span></button></li>
           <li><button class="unit locked" type="button" data-story="story-5" data-launch="2026-12-14T18:00:00+05:30" disabled><i class="led"></i><span class="u-day">D05</span><span class="u-icon" aria-hidden="true">🚦</span><span class="u-name">The sale is over</span><span class="u-go" aria-hidden="true">Play →</span></button></li>
-          <li class="unit locked"><i class="led"></i><span class="u-day">D06</span><span class="u-icon" aria-hidden="true">🔐</span><span class="u-name">Permissions</span></li>
-          <li class="unit locked"><i class="led"></i><span class="u-day">D07</span><span class="u-icon" aria-hidden="true">🌐</span><span class="u-name">Services</span></li>
-          <li class="unit locked"><i class="led"></i><span class="u-day">D08</span><span class="u-icon" aria-hidden="true">📡</span><span class="u-name">Networking</span></li>
+          <li class="unit locked"><i class="led"></i><span class="u-day">D06</span><span class="u-icon" aria-hidden="true">⚙️</span><span class="u-name">Services</span></li>
+          <li><button class="unit locked" type="button" data-story="story-7" data-launch="2026-12-18T18:00:00+05:30" disabled><i class="led"></i><span class="u-day">D07</span><span class="u-icon" aria-hidden="true">📒</span><span class="u-name">The payment gateway moved</span><span class="u-go" aria-hidden="true">Play →</span></button></li>
+          <li class="unit locked"><i class="led"></i><span class="u-day">D08</span><span class="u-icon" aria-hidden="true">🐚</span><span class="u-name">Shell startup files</span></li>
           <li class="unit locked"><i class="led"></i><span class="u-day">D09</span><span class="u-icon" aria-hidden="true">🗝️</span><span class="u-name">SSH keys</span></li>
           <li class="unit locked finale"><i class="led"></i><span class="u-day">D10</span><span class="u-icon" aria-hidden="true">💾</span><span class="u-name">Disk &amp; cron</span><em>Finale</em></li>
         </ol>
@@ -271,6 +271,30 @@
         <div class="story-actions">
           <a class="btn grad" href="https://instagram.com/devops_with_prasanna" target="_blank" rel="noopener">Watch the Reel</a>
           <a class="btn ghost" href="https://killercoda.com/devopswithprasanna/scenario/day05-signals" target="_blank" rel="noopener">Start the lab on Linux environment</a>
+        </div>
+      </footer>
+    </div>
+  </dialog>
+  <dialog class="story" id="story-7" aria-labelledby="story-7-title">
+    <div class="story-in">
+      <header class="story-head">
+        <span class="story-emoji" aria-hidden="true">📒</span>
+        <p class="kicker">Day 7 · DNS</p>
+        <h2 id="story-7-title">The payment gateway moved</h2>
+        <form method="dialog"><button class="story-x" aria-label="Close">✕</button></form>
+      </header>
+      <div class="story-body">
+        <p>Day 7. Last night PayKaro, the payment gateway behind every checkout, moved to new servers. Their email says DNS is updated and there's nothing to do.</p>
+        <div class="chat"><p class="msg-meta">📱 9:20 AM · Your lead</p><p class="msg them">Not one customer has paid since the migration. Our server can't reach PayKaro, but it opens fine on my laptop. What's different about our server?</p></div>
+        <p>Before <code>curl</code> can connect to a name, Linux has to turn it into an IP address. It checks a file on the server first, and only then asks DNS. <code>dig</code> asks DNS directly. When the two disagree, one of them is out of date.</p>
+        <div class="mission"><b>🎯 Your mission</b><p>Find out where the server gets PayKaro's address from, and point it at the new gateway.</p></div>
+        <div class="tools"><b>🧰 You'll use</b><div><code>curl -v</code><code>dig</code><code>/etc/hosts</code><code>nano</code></div></div>
+      </div>
+      <footer class="story-foot">
+        <p>Watch the Day 7 Reel, then solve the lab and DM your flag.</p>
+        <div class="story-actions">
+          <a class="btn grad" href="https://instagram.com/devops_with_prasanna" target="_blank" rel="noopener">Watch the Reel</a>
+          <a class="btn ghost" href="https://killercoda.com/devopswithprasanna/scenario/day07-dns" target="_blank" rel="noopener">Start the lab on Linux environment</a>
         </div>
       </footer>
     </div>

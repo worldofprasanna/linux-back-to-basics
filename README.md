@@ -41,8 +41,8 @@ Every flag is unique to your handle, so you can't copy a friend's. 😉
 | 3 | `find` + `grep` | An intern leaked a live API key in 1 of 500 files |
 | 4 | Processes (`top`, `ps`, `kill`) | The server is crawling, and the CPU hog keeps coming back |
 | 5 | Signals & `trap` (`kill -HUP`, `kill`, `kill -9`) | The sale is over: your lead, your manager and the CTO each need a different signal |
-| 6 | Users, groups & permissions | A new dev can't write to the shared folder |
-| 7 | Services & logs | nginx won't start. Read the logs, fix it |
+| 6 | Services & logs | nginx won't start. Read the logs, fix it |
+| 7 | DNS & /etc/hosts | The payment gateway moved, but our server can't find it |
 | 8 | Networking & ports | The app runs, but nobody can reach it |
 | 9 | SSH | Log in to the second server with a key, then lock it down |
 | 10 | Disk, scripts & cron | Production is down: disk full. Fix it forever |
