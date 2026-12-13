@@ -1,0 +1,43 @@
+{
+  "title": "Day 6: The API Died at 2 AM (systemd services)",
+  "description": "The StartupX backend API was running by hand in someone's terminal, and it died overnight. Hand it to systemd so it starts at boot and comes back on its own.",
+  "details": {
+    "intro": {
+      "text": "intro.md",
+      "foreground": "foreground.sh",
+      "background": "background.sh"
+    },
+    "steps": [
+      {
+        "title": "Hand the API to systemd",
+        "text": "step1/text.md",
+        "verify": "step1/verify.sh"
+      },
+      {
+        "title": "Kill it. Watch it come back.",
+        "text": "step2/text.md",
+        "verify": "step2/verify.sh"
+      }
+    ],
+    "finish": {
+      "text": "finish.md"
+    },
+    "assets": {
+      "host01": [
+        {
+          "file": "getflag.sh",
+          "target": "/root/.b2b/",
+          "chmod": "+x"
+        },
+        {
+          "file": "check.sh",
+          "target": "/root/.b2b/",
+          "chmod": "+x"
+        }
+      ]
+    }
+  },
+  "backend": {
+    "imageid": "ubuntu"
+  }
+}
