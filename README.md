@@ -41,11 +41,11 @@ Every flag is unique to your handle, so you can't copy a friend's. 😉
 | 3 | `find` + `grep` | An intern leaked a live API key in 1 of 500 files |
 | 4 | Processes (`top`, `ps`, `kill`) | The server is crawling, and the CPU hog keeps coming back |
 | 5 | Signals & `trap` (`kill -HUP`, `kill`, `kill -9`) | The sale is over: your lead, your manager and the CTO each need a different signal |
-| 6 | Services & logs | nginx won't start. Read the logs, fix it |
-| 7 | DNS & /etc/hosts | The payment gateway moved, but our server can't find it |
-| 8 | Networking & ports | The app runs, but nobody can reach it |
+| 6 | systemd services (`systemctl`, `journalctl`) | The API died at 2 AM. Make systemd run it and bring it back |
+| 7 | DNS & networking (`curl`, `dig`, `/etc/hosts`) | The payment gateway moved, but our server can't find it |
+| 8 | The shell (`.bash_profile`, `.bashrc`) | Story coming soon |
 | 9 | SSH | Log in to the second server with a key, then lock it down |
-| 10 | Disk, scripts & cron | Production is down: disk full. Fix it forever |
+| 10 | Disk usage (`df`, `du`) | Production is down: disk full. Clean it up |
 
 Labs open in order. Each one is built to take 15–20 minutes.
 
@@ -86,7 +86,7 @@ Repo layout:
 │   ├── step1/verify.sh      # the "Check" button
 │   └── finish.md
 ├── ...
-├── day10-disk-cron/
+├── day10-disk/
 ├── common/getflag.sh        # installed into every lab as /usr/local/bin/getflag
 ├── tools/                   # flag library and checks
 ├── worker/                  # Cloudflare Worker: DM webhook + live leaderboard
