@@ -1,0 +1,31 @@
+{
+  "title": "Day 7: The Payment Gateway Moved (dig, /etc/hosts)",
+  "description": "PayKaro moved to new servers and updated its DNS, but this server still can't reach it. Find out why with dig and fix it.",
+  "details": {
+    "intro": {
+      "text": "intro.md",
+      "foreground": "foreground.sh",
+      "background": "background.sh"
+    },
+    "steps": [
+      {
+        "title": "Reconnect the payment gateway",
+        "text": "step1/text.md",
+        "verify": "step1/verify.sh"
+      }
+    ],
+    "finish": {
+      "text": "finish.md"
+    },
+    "assets": {
+      "host01": [
+        {"file": "getflag.sh", "target": "/root/.b2b/", "chmod": "+x"},
+        {"file": "check.sh", "target": "/root/.b2b/", "chmod": "+x"},
+        {"file": "gateway.py", "target": "/root/.b2b/"}
+      ]
+    }
+  },
+  "backend": {
+    "imageid": "ubuntu"
+  }
+}
