@@ -11,17 +11,12 @@ Computers don't connect to names, they connect to **IP addresses**. Before `curl
 1. **`/etc/hosts`**: a small file on this server that pins names to IPs by hand. If the name is in there, Linux uses that IP and **stops looking**.
 2. **DNS**: the internet's phone book. Only asked if `/etc/hosts` has nothing.
 
-`dig` is different: it **always asks DNS directly** and never reads `/etc/hosts`. So `dig` tells you what the rest of the world sees.
-
 | Command | What it does |
 |---|---|
 | `curl -v <url>` | like `curl`, but shows every step, including the IP it's `Trying` |
 | `cat /etc/hosts` | shows the names pinned on this server |
-| `dig <name>` | asks DNS for the name's IP. Look at the `ANSWER SECTION` |
-| `dig +short <name>` | the same, but prints only the IP |
+| `cat ~/paykaro-email.txt` | PayKaro's email from this morning |
 | `nano <file>` | edits a file. Save with `Ctrl+O`, `Enter`, exit with `Ctrl+X` |
-
-> On RHEL: `dig` comes in the `bind-utils` package (`dnf install bind-utils`). `/etc/hosts` works the same.
 
 **Goal:** make `curl http://api.paykaro.in/health` reach PayKaro's **new** gateway and say `"status": "UP"`. Then click **Check**.
 
@@ -48,19 +43,21 @@ Read the comment above the PayKaro line. Is it the same IP curl was trying?
 </details>
 
 <details>
-<summary>Hint 3: ask DNS with dig</summary>
+<summary>Hint 3: where is PayKaro now?</summary>
+
+PayKaro told us in their email:
 
 ```bash
-dig api.paykaro.in
+cat ~/paykaro-email.txt
 ```
 
-Look at the `ANSWER SECTION`: the last column is the IP that DNS (and the rest of the world) gives today. Compare it with the one in `/etc/hosts`. Want only the IP? `dig +short api.paykaro.in`
+Compare the **new** IP there with the one in `/etc/hosts`. (Thinking of asking DNS with `dig`? Try it. It's broken on this server too. That's step 2.)
 </details>
 
 <details>
 <summary>Hint 4: update /etc/hosts properly</summary>
 
-Open the file and **change the old IP on the PayKaro line** to the one `dig` gave you:
+Open the file and **change the old IP on the PayKaro line** to the new one from the email:
 
 ```bash
 nano /etc/hosts

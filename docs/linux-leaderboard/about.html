@@ -314,9 +314,9 @@
       <div class="story-body">
         <p>Day 7. Last night PayKaro, the payment gateway behind every checkout, moved to new servers. Their email says DNS is updated and there's nothing to do.</p>
         <div class="chat"><p class="msg-meta">📱 9:20 AM · Your lead</p><p class="msg them">Not one customer has paid since the migration. Our server can't reach PayKaro, but it opens fine on my laptop. What's different about our server?</p></div>
-        <p>Before <code>curl</code> can connect to a name, Linux has to turn it into an IP address. It checks a file on the server first, and only then asks DNS. <code>dig</code> asks DNS directly. When the two disagree, one of them is out of date.</p>
-        <div class="mission"><b>🎯 Your mission</b><p>Find out where the server gets PayKaro's address from, and point it at the new gateway.</p></div>
-        <div class="tools"><b>🧰 You'll use</b><div><code>curl -v</code><code>dig</code><code>/etc/hosts</code><code>nano</code></div></div>
+        <p>Before <code>curl</code> can connect to a name, Linux has to turn it into an IP address. It checks a file on the server first, and only then asks DNS. Which DNS server it asks is set in <code>/etc/resolv.conf</code>, and <code>dig</code> asks that server directly. On this server, both places are stuck in the past.</p>
+        <div class="mission"><b>🎯 Your mission</b><p>Get payments working again, then fix the server's DNS so <code>dig</code> finds PayKaro's new address on its own.</p></div>
+        <div class="tools"><b>🧰 You'll use</b><div><code>curl -v</code><code>/etc/hosts</code><code>dig</code><code>/etc/resolv.conf</code><code>nano</code></div></div>
       </div>
       <footer class="story-foot">
         <p>Watch the Day 7 Reel, then solve the lab and DM your flag.</p>

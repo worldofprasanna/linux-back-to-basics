@@ -1,10 +1,13 @@
 # Customers can pay again! 💳
 
-`curl -v` showed you which IP this server was really using. `cat /etc/hosts` showed you where it came from: a "temporary" pin from months ago. And `dig` showed you what DNS says today, because `dig` never looks at `/etc/hosts`.
+`curl -v` showed you which IP this server was really using. `cat /etc/hosts` showed you where it came from: a "temporary" pin from months ago. You fixed the pin, and that got payments back.
 
-That's the lesson to keep: **`/etc/hosts` wins over DNS**. When one server can't reach a name that works everywhere else, compare `dig <name>` with `curl -v`. If they disagree, look in `/etc/hosts`.
+Then you did the long-term fix. You deleted the pin, found that `/etc/resolv.conf` sent every DNS question to a server that was switched off, and pointed it at StartupX's own DNS server (dnsmasq). Now `dig` works, and the next time PayKaro moves, this server will follow on its own.
 
-A pinned IP never updates itself. You fixed the pin, and that's what got payments back tonight. The long-term fix is to delete the line and let DNS do its job, so the next migration doesn't break checkout again.
+The lessons to keep:
+
+- **`/etc/hosts` wins over DNS.** When one server can't reach a name that works everywhere else, compare `dig <name>` with `curl -v`. If they disagree, look in `/etc/hosts`.
+- **`/etc/resolv.conf` decides who answers DNS.** When `dig` says `no servers could be reached`, read its `nameserver` line, and test a server with `dig @<ip> <name>` before you switch to it.
 
 Get your flag:
 

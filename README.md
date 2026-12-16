@@ -42,7 +42,7 @@ Every flag is unique to your handle, so you can't copy a friend's. 😉
 | 4 | Processes (`top`, `ps`, `kill`) | The server is crawling, and the CPU hog keeps coming back |
 | 5 | Signals & `trap` (`kill -HUP`, `kill`, `kill -9`) | The sale is over: your lead, your manager and the CTO each need a different signal |
 | 6 | systemd services (`systemctl`, `journalctl`) | The API died at 2 AM. Make systemd run it and bring it back |
-| 7 | DNS & networking (`curl`, `dig`, `/etc/hosts`) | The payment gateway moved, but our server can't find it |
+| 7 | DNS & networking (`curl`, `dig`, `/etc/hosts`, `/etc/resolv.conf`) | The payment gateway moved, but our server can't find it |
 | 8 | The shell (`.bash_profile`, `.bashrc`) | Story coming soon |
 | 9 | SSH | Log in to the second server with a key, then lock it down |
 | 10 | Disk usage (`df`, `du`) | Production is down: disk full. Clean it up |

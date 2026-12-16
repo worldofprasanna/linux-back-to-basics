@@ -1,2 +1,2 @@
 #!/bin/bash
-exec bash /root/.b2b/check.sh
+exec bash /root/.b2b/check.sh 1
