@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-"""Day 7 lab simulator: PayKaro's new gateway (HTTP) and PayKaro's DNS server.
+"""Day 7 lab simulator: PayKaro's new gateway (HTTP), plus a fallback DNS server.
 
 Runs on the learner's VM so the lab needs no outside services and every session
-gets its own random gateway IP.
+gets its own random gateway IP. dnsmasq normally answers DNS for the lab; the DNS
+server here only runs when background.sh couldn't install dnsmasq (dns-ip != "-").
 
   HTTP  <gateway-ip>:80     GET /health -> {"gateway": "PayKaro", "status": "UP", ...}
   DNS   <dns-ip>:53 (UDP)   answers for the zone: <host> A <gateway-ip>;
                             other names in the zone -> NXDOMAIN; anything else -> REFUSED
 
-usage: gateway.py <host> <gateway-ip> <dns-ip> <session-token>
+usage: gateway.py <host> <gateway-ip> <dns-ip|-> <session-token>
 """
 import json
 import socket
@@ -90,5 +91,6 @@ def serve_dns():
 
 
 if __name__ == "__main__":
-    threading.Thread(target=serve_dns, daemon=True).start()
+    if DNS_IP != "-":
+        threading.Thread(target=serve_dns, daemon=True).start()
     ThreadingHTTPServer((GATEWAY_IP, 80), Gateway).serve_forever()

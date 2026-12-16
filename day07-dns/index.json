@@ -1,6 +1,6 @@
 {
-  "title": "Day 7: The Payment Gateway Moved (dig, /etc/hosts)",
-  "description": "PayKaro moved to new servers and updated its DNS, but this server still can't reach it. Find out why with dig and fix it.",
+  "title": "Day 7: The Payment Gateway Moved (/etc/hosts, resolv.conf, dig)",
+  "description": "PayKaro moved to new servers and updated its DNS, but this server still can't reach it. Fix the stale /etc/hosts pin, then repair the server's broken DNS settings so dig works again.",
   "details": {
     "intro": {
       "text": "intro.md",
@@ -12,6 +12,11 @@
         "title": "Reconnect the payment gateway",
         "text": "step1/text.md",
         "verify": "step1/verify.sh"
+      },
+      {
+        "title": "Fix DNS for good",
+        "text": "step2/text.md",
+        "verify": "step2/verify.sh"
       }
     ],
     "finish": {
@@ -19,9 +24,20 @@
     },
     "assets": {
       "host01": [
-        {"file": "getflag.sh", "target": "/root/.b2b/", "chmod": "+x"},
-        {"file": "check.sh", "target": "/root/.b2b/", "chmod": "+x"},
-        {"file": "gateway.py", "target": "/root/.b2b/"}
+        {
+          "file": "getflag.sh",
+          "target": "/root/.b2b/",
+          "chmod": "+x"
+        },
+        {
+          "file": "check.sh",
+          "target": "/root/.b2b/",
+          "chmod": "+x"
+        },
+        {
+          "file": "gateway.py",
+          "target": "/root/.b2b/"
+        }
       ]
     }
   },
