@@ -238,7 +238,7 @@ step4() {
       echo "/opt/startupx/bin is in PATH, but after /usr/local/bin, so bash still finds v1 first."
       echo 'bash searches PATH from left to right. Put the new folder in front.'
     else
-      echo "In $shell, clientctl still isn't v2. Is /opt/startupx/bin in PATH, saved in a startup file?"
+      echo "In $shell, clientctl still isn't v2. Add /opt/startupx/bin to PATH in ~/.bash_profile, above the line that loads ~/.bashrc."
       echo "(PATH there is: $path)"
     fi
     return 1
