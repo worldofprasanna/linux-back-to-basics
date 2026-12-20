@@ -1,0 +1,57 @@
+{
+  "title": "Day 8: Learn Your Shell First (.bash_profile, .bashrc, history, alias, PATH)",
+  "description": "Before you get SSH access to the client's VM, your lead wants you to know your shell: which startup file runs when, how to dig through history, how to make shortcuts, and how PATH finds commands.",
+  "details": {
+    "intro": {
+      "text": "intro.md",
+      "foreground": "foreground.sh",
+      "background": "background.sh"
+    },
+    "steps": [
+      {
+        "title": "Login shell vs normal shell",
+        "text": "step1/text.md",
+        "verify": "step1/verify.sh"
+      },
+      {
+        "title": "Dig through history",
+        "text": "step2/text.md",
+        "verify": "step2/verify.sh"
+      },
+      {
+        "title": "Shortcuts: an alias and a function",
+        "text": "step3/text.md",
+        "verify": "step3/verify.sh"
+      },
+      {
+        "title": "Teach PATH where your tools are",
+        "text": "step4/text.md",
+        "verify": "step4/verify.sh"
+      }
+    ],
+    "finish": {
+      "text": "finish.md"
+    },
+    "assets": {
+      "host01": [
+        {
+          "file": "getflag.sh",
+          "target": "/root/.b2b/",
+          "chmod": "+x"
+        },
+        {
+          "file": "check.sh",
+          "target": "/root/.b2b/",
+          "chmod": "+x"
+        },
+        {
+          "file": "probe.sh",
+          "target": "/root/.b2b/"
+        }
+      ]
+    }
+  },
+  "backend": {
+    "imageid": "ubuntu"
+  }
+}
