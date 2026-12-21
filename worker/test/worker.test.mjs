@@ -142,6 +142,20 @@ test("scoring: 15 points within 3 hours of launch, 10 after; ties by earliest la
   assert.deepEqual(b.top10.slice(0, 3).map((p) => p.name), ["early", "utcearly", "edge"]);
 });
 
+test("scoring: Day 8 alone has a 6-hour early window (18:00-24:00 IST)", async () => {
+  const env = newEnv();
+  const subs = [
+    ["d8in", 8, "2026-12-21T23:59:59+05:30"], // inside the extended window: 15
+    ["d8out", 8, "2026-12-22T00:00:00+05:30"], // window closed at midnight: 10
+    ["d7late", 7, "2026-12-18T21:30:00+05:30"], // Day 7 keeps the 3-hour window: 10
+    ["d9late", 9, "2026-12-23T21:30:00+05:30"], // Day 9 keeps the 3-hour window: 10
+  ];
+  for (const [h, d, ts] of subs) await dm(env, h, await flag(h, d), ts);
+  const b = await board(env);
+  const pts = Object.fromEntries(b.top10.map((p) => [p.name, p.points]));
+  assert.deepEqual(pts, { d8in: 15, d8out: 10, d7late: 10, d9late: 10 });
+});
+
 test("a flag sent before its day launches is refused and not stored", async () => {
   const env = newEnv();
   const early = await dm(env, "eager", await flag("eager", 1), "2026-12-05T09:59:59+05:30");

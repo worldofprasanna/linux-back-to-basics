@@ -19,7 +19,11 @@ const LAUNCHES = [
   "2026-12-23T18:00:00+05:30", // Day 9, Wed
   "2026-12-25T18:00:00+05:30", // Day 10, Fri
 ].map(Date.parse);
-const EARLY_WINDOW_MS = 3 * 60 * 60 * 1000;
+const HOUR_MS = 60 * 60 * 1000;
+const EARLY_WINDOW_MS = 3 * HOUR_MS;
+// Days whose early window is longer than usual. Day 8: +3 hours (18:00-24:00 IST) because getflag
+// hung in the Killercoda terminal on launch night.
+const EARLY_WINDOW_OVERRIDE_MS = { 8: 6 * HOUR_MS };
 
 // Epoch ms when a day's Reel goes live. Flags for a day are not accepted before this.
 export function launchMs(day) {
@@ -29,7 +33,8 @@ export function launchMs(day) {
 function pointsFor(day, ts) {
   const launch = launchMs(day);
   const t = Date.parse(ts);
-  return t >= launch && t < launch + EARLY_WINDOW_MS ? EARLY_POINTS : POINTS_PER_DAY;
+  const window = EARLY_WINDOW_OVERRIDE_MS[day] ?? EARLY_WINDOW_MS;
+  return t >= launch && t < launch + window ? EARLY_POINTS : POINTS_PER_DAY;
 }
 
 // rows: [{handle, day, ts}] (one per handle/day, ts = ISO UTC), removed handles already excluded.
