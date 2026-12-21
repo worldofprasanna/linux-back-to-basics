@@ -24,7 +24,10 @@ SSH_PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 fresh() {  # fresh login|inner: run probe.sh there, print its output
   local cmd=". $B2B/probe.sh"
   [ "$1" = inner ] && cmd="/bin/bash -ic '. $B2B/probe.sh'"
-  (cd /root && timeout 5 env -i HOME=/root USER=root LOGNAME=root SHELL=/bin/bash TERM=xterm \
+  # setsid: no controlling terminal. Run from a terminal (getflag), timeout puts the shell in a
+  # background process group, and an interactive bash there stops itself (SIGTTIN) and ignores
+  # timeout's SIGTERM, so it hung forever. -k: SIGKILL anything that still doesn't exit.
+  (cd /root && timeout -k 1 5 setsid env -i HOME=/root USER=root LOGNAME=root SHELL=/bin/bash TERM=xterm \
     PATH="$SSH_PATH" bash -lic "$cmd" </dev/null 2>/dev/null)
 }
 login=$(fresh login)
