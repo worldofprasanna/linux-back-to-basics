@@ -362,11 +362,11 @@
         <form method="dialog"><button class="story-x" aria-label="Close">✕</button></form>
       </header>
       <div class="story-body">
-        <p>Day 9. You learned your shell, so you get our client FreshKart's production VM, client-prod. Passwords are switched off there: SSH keys only. Ravi had the only key, and he has left.</p>
-        <div class="chat"><p class="msg-meta">📱 10:10 AM · Your lead</p><p class="msg them">Meera at FreshKart opened a web console for you, once. Put your key on client-prod, take Ravi's off, and make <code>ssh client-prod</code> work. Every runbook we have starts with it.</p></div>
-        <p>A server lets you in when your public key is a line in <code>authorized_keys</code>. But sshd is picky: if it doesn't like how that file is set up, it quietly ignores it, and your terminal only says "Permission denied". Ravi also left you his ssh settings, and one of them gets in your way.</p>
-        <div class="mission"><b>🎯 Your mission</b><p>Make your own key, get it accepted on client-prod (find out why it's refused first), remove Ravi's key, then set up <code>~/.ssh/config</code> so <code>ssh client-prod</code> is all you type.</p></div>
-        <div class="tools"><b>🧰 You'll use</b><div><code>ssh-keygen</code><code>authorized_keys</code><code>chmod</code><code>/var/log/auth.log</code><code>~/.ssh/config</code><code>ssh -G</code></div></div>
+        <p>Day 9. You learned your shell, so you get our client FreshKart's production VM, client-prod. FreshKart wants SSH keys, not passwords. Ravi had the only key, and he has left.</p>
+        <div class="chat"><p class="msg-meta">📱 10:10 AM · Your lead</p><p class="msg them">Meera at FreshKart sent a one-time password. Use it to put your key on client-prod, take Ravi's off, and make <code>ssh client-prod</code> work. Every runbook we have starts with it.</p></div>
+        <p>An SSH key is a pair: the private half stays on your machine, and the public half goes into <code>authorized_keys</code> on the server. Ravi also left you his ssh settings, and one of them gets in your way.</p>
+        <div class="mission"><b>🎯 Your mission</b><p>Make your own key pair, add it to client-prod and remove Ravi's, then set up <code>~/.ssh/config</code> so <code>ssh client-prod</code> is all you type.</p></div>
+        <div class="tools"><b>🧰 You'll use</b><div><code>ssh-keygen</code><code>ssh</code><code>authorized_keys</code><code>~/.ssh/config</code><code>ssh -G</code></div></div>
       </div>
       <footer class="story-foot">
         <p>Watch the Day 9 Reel, then solve the lab and DM your flag.</p>

@@ -1,27 +1,27 @@
 #!/bin/bash
 # Day 9 — StartupX gets SSH access to its client's VM, "client-prod" (FreshKart).
-# Passwords are switched off there: keys only. Ravi had the only key, and he has left.
-#   1. The learner makes a key pair (~/.ssh/client_prod) and, through a one-time "web
-#      console" (client-console = su - deploy), adds the public key to deploy's
-#      ~/.ssh/authorized_keys and removes Ravi's. Ravi left ~/.ssh 777 and authorized_keys
-#      666, so sshd (StrictModes) refuses the key until the learner reads the client's
-#      /var/log/auth.log and fixes the permissions (chmod 700 / 600).        -> step 1
+# FreshKart wants keys only. Ravi had the only key, and he has left. Meera (their admin) gives
+# StartupX a one-time password for the deploy user.
+#   1. On the ops box (this terminal) the learner makes a key pair, ~/.ssh/client_prod, logs
+#      in to client-prod with the one-time password, adds the public key to deploy's
+#      ~/.ssh/authorized_keys and removes Ravi's. Then ssh with the key needs no password.
+#                                                                         -> step 1
 #   2. "ssh client-prod" must just work: a Host block in ~/.ssh/config with HostName, Port,
 #      User and IdentityFile. Ravi's config starts with "Host * / User ravi", and ssh keeps
 #      the first value it finds, so a correct block below it still logs in as ravi.   -> step 2
 #
 # Simulated on this VM (there is no plain two-node Ubuntu image on Killercoda): client-prod
-# is a second sshd on a random IP (added to lo) and a random port, with its own config:
-# keys only, AllowUsers deploy, StrictModes yes. It logs to /var/log/auth.log (-E), which
-# deploy can read (group adm, like an Ubuntu admin user).
-# Randomised per session: client-prod's IP and port, Ravi's key, the staging decoy IP.
+# is a second sshd on a random IP (added to lo) and a random port, with its own config
+# (AllowUsers deploy). It logs to /var/log/client-prod-sshd.log (-E).
+# Randomised per session: client-prod's IP, port and one-time password, Ravi's key, the
+# staging decoy IP.
 # Runs as root at session start. Idempotent.
 set -u
 
 B2B=/root/.b2b
 CP=$B2B/client-prod              # client-prod's sshd: config, host key, pid
 UNIT=startupx-lab-client-prod
-AUTHLOG=/var/log/auth.log
+SSHLOG=/var/log/client-prod-sshd.log
 DHOME=/home/deploy
 rm -f /tmp/.b2b-ready
 
@@ -63,10 +63,10 @@ for _ in $(seq 20); do
 done
 ip addr add "$ip/32" dev lo 2>/dev/null
 
-# --- client-prod's side: the deploy user, Ravi's key, Ravi's permission "fix" ---
+# --- client-prod's side: the deploy user, its one-time password, Ravi's key ---
+password="FreshKart-$((1000 + RANDOM % 9000))"
 id deploy >/dev/null 2>&1 || useradd -m -s /bin/bash deploy
-usermod -p '*' deploy        # no password at all (not "locked"): keys are the only way in
-usermod -aG adm deploy       # adm can read /var/log/auth.log, as on any Ubuntu server
+echo "deploy:$password" | chpasswd
 chmod 750 "$DHOME"
 cp /etc/skel/.bashrc "$DHOME/.bashrc"
 cat >> "$DHOME/.bashrc" <<'EOF'
@@ -85,22 +85,20 @@ ravi_key=$(cat "$CP/ravi.pub")
 rm -f "$CP/ravi" "$CP/ravi.pub"     # Ravi took his private key with him
 cat > "$DHOME/.ssh/authorized_keys" <<EOF
 # client-prod: public keys allowed to log in as deploy. One key per line.
-# ravi: ssh kept saying "Permission denied", so I opened up .ssh for everyone. Should work now.
 $ravi_key
 EOF
 chown -R deploy:deploy "$DHOME/.ssh"
-# "ssh kept saying Permission denied, so I opened it up" (Ravi). sshd now trusts none of it.
-chmod 777 "$DHOME/.ssh"
-chmod 666 "$DHOME/.ssh/authorized_keys"
+chmod 700 "$DHOME/.ssh"
+chmod 600 "$DHOME/.ssh/authorized_keys"
 
 cat > "$DHOME/README.txt" <<'EOF'
 Welcome to client-prod, FreshKart's production VM.
-Logins: SSH keys only. Passwords are switched off.
+Logins: SSH keys. Password login is for first-time setup only.
 Questions: meera@freshkart.in (IT admin)
 EOF
 chown deploy:deploy "$DHOME/README.txt"
 
-# client-prod's sshd: keys only, only deploy, and strict about file permissions.
+# client-prod's sshd: only deploy; keys, plus the one-time password for setting them up.
 ssh-keygen -q -t ed25519 -N '' -C client-prod -f "$CP/ssh_host_ed25519_key" >/dev/null
 cat > "$CP/sshd_config" <<EOF
 # client-prod (FreshKart) SSH server.
@@ -111,7 +109,7 @@ AllowUsers deploy
 PermitRootLogin no
 PubkeyAuthentication yes
 AuthorizedKeysFile .ssh/authorized_keys
-PasswordAuthentication no
+PasswordAuthentication yes
 KbdInteractiveAuthentication no
 StrictModes yes
 UsePAM yes
@@ -119,7 +117,6 @@ PrintMotd no
 LogLevel INFO
 EOF
 
-[ -e "$AUTHLOG" ] || install -m 640 -o root -g adm /dev/null "$AUTHLOG"
 mkdir -p /run/sshd && chmod 755 /run/sshd
 
 if ! /usr/sbin/sshd -t -f "$CP/sshd_config"; then
@@ -127,9 +124,9 @@ if ! /usr/sbin/sshd -t -f "$CP/sshd_config"; then
 fi
 if [ -d /run/systemd/system ] && command -v systemd-run >/dev/null 2>&1; then
   systemd-run --quiet --unit="$UNIT" -p Restart=always -p RestartSec=1 \
-    /usr/sbin/sshd -D -f "$CP/sshd_config" -E "$AUTHLOG"
+    /usr/sbin/sshd -D -f "$CP/sshd_config" -E "$SSHLOG"
 else
-  /usr/sbin/sshd -f "$CP/sshd_config" -E "$AUTHLOG"
+  /usr/sbin/sshd -f "$CP/sshd_config" -E "$SSHLOG"
 fi
 for _ in $(seq 20); do
   ss -Hltn "sport = :$port" 2>/dev/null | grep -q . && break
@@ -138,20 +135,7 @@ done
 ss -Hltn "sport = :$port" 2>/dev/null | grep -q . \
   || echo "day09: WARNING: client-prod's sshd is not listening on $ip:$port" >&2
 
-# FreshKart's "web console": a shell on client-prod as deploy, for adding the first key.
-cat > /usr/local/bin/client-console <<'EOF'
-#!/bin/bash
-# FreshKart web console: a shell on client-prod as the deploy user (simulated).
-if [ "$(id -u)" -ne 0 ]; then
-  echo "client-console: run it from the StartupX ops box (as root), not from inside client-prod."
-  exit 1
-fi
-printf '\n  ===== FreshKart web console: client-prod =====\n'
-printf '  You are logged in as deploy. Type  exit  to go back to the StartupX ops box.\n\n'
-cd /home/deploy || exit 1
-exec su - deploy
-EOF
-chmod 755 /usr/local/bin/client-console
+rm -f /usr/local/bin/client-console
 
 # --- The StartupX ops box (this terminal): Ravi's ssh settings, Meera's email ---
 mkdir -p /root/.ssh && chmod 700 /root/.ssh
@@ -183,20 +167,15 @@ Hi StartupX team,
 
 Here are the details for our production VM, client-prod:
 
-  IP:    $ip
-  Port:  $port   (not 22)
-  User:  deploy
+  IP:        $ip
+  Port:      $port   (not 22)
+  User:      deploy
+  Password:  $password   (one-time, only for adding your SSH key)
 
-Password login is switched off. SSH keys only.
-
-To add your key the first time, use our web console. On your ops box, run:
-
-    client-console
-
-It opens a shell on client-prod as deploy. Type exit to leave it.
+We only allow SSH keys for daily work. Log in once with the password,
+add your public key, and from then on use your key.
 
 Ravi has left StartupX, so please remove his key while you are in there.
-Ravi set up deploy's .ssh folder himself before he left.
 
 Thanks,
 Meera
