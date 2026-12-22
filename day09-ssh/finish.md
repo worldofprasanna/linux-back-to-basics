@@ -1,13 +1,12 @@
 # You hold the keys to client-prod 🗝️
 
-Meera from FreshKart: *"I can see your key in the log, and Ravi's is gone. Welcome aboard."*
+Meera from FreshKart: *"I can see your key on client-prod, and Ravi's is gone. Switching password logins off now. Welcome aboard."*
 
-- 🔑 **Key pairs:** the **private** key never leaves your machine. The **public** key (`.pub`) goes into `~/.ssh/authorized_keys` on the server, one line per key. To revoke someone's access, delete their line.
-- 🛡️ **sshd is picky about permissions.** If anyone else could write to `~/.ssh` or `authorized_keys`, it ignores them. `chmod 700 ~/.ssh` and `chmod 600 ~/.ssh/authorized_keys`, owned by the user. `chmod 777` never fixes SSH, it breaks it.
-- 🔍 **"Permission denied (publickey)" never says why.** The server does, in `/var/log/auth.log` (`/var/log/secure` on RHEL).
+- 🔑 **Key pairs:** you make both files on **your** machine. The **private** key never leaves it. The **public** key (`.pub`) goes into `~/.ssh/authorized_keys` on the server, one line per key. To revoke someone's access, delete their line.
+- 🛡️ **Keep `~/.ssh` private:** `chmod 700 ~/.ssh` and `chmod 600 ~/.ssh/authorized_keys`. If other users could write there, sshd ignores your keys.
 - 🏷️ **`~/.ssh/config`** turns `ssh -i ~/.ssh/client_prod -p 2xxx deploy@10.x.x.x` into `ssh client-prod`. ssh keeps the **first** value it finds for each setting, so `Host *` goes at the **end**. `ssh -G <host>` shows what ssh will really use.
 
-Bonus: `ssh-copy-id -i ~/.ssh/client_prod.pub -p <port> deploy@<ip>` adds your key for you. But it needs one password login to do it, and on client-prod passwords are off. That's why you did it by hand.
+Shortcut for next time: `ssh-copy-id -i ~/.ssh/client_prod.pub -p <port> deploy@<ip>` does steps 2 and 3 for you. It logs in with the password once and adds your public key to `authorized_keys`.
 
 Get your flag:
 

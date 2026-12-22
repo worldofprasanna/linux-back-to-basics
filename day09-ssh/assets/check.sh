@@ -1,8 +1,8 @@
 #!/bin/bash
 # Shared by the two steps' verify.sh and getflag. Exit 0 = solved. End-state checks only.
 #   check.sh 1   ~/.ssh/client_prod exists (no passphrase), its public key is in deploy's
-#                authorized_keys on client-prod, ssh with that key logs in (so the
-#                permissions are fixed), and Ravi's key is gone
+#                authorized_keys on client-prod, ssh with that key logs in without a
+#                password, and Ravi's key is gone
 #   check.sh 2   "ssh client-prod" (no flags) resolves to client-prod's IP, port, user deploy
 #                and the client_prod key, and logs in
 #   check.sh     both (used by getflag)
@@ -23,15 +23,14 @@ try_ssh() {
 }
 # Active (not commented-out) authorized_keys lines that contain this key's data.
 ak_has() { grep -v '^[[:space:]]*#' "$AK" 2>/dev/null | awk -v k="$1" '{for (i = 1; i <= NF; i++) if ($i == k) f = 1} END {exit !f}'; }
-# "Someone other than the owner could write it": what sshd's StrictModes refuses.
+# "Someone other than the owner could write it": sshd (StrictModes) then ignores the keys.
 loose() { [ -n "$(find "$1" -maxdepth 0 -perm /022 2>/dev/null)" ]; }
-owned_ok() { case "$(stat -c %U "$1" 2>/dev/null)" in deploy|root) return 0 ;; esac; return 1; }
 
 step1() {
   local blob
   if [ ! -f "$KEY" ] || [ ! -f "$KEY.pub" ]; then
-    echo "No key pair at ~/.ssh/client_prod yet. Our rule: one key per client, named after it."
-    echo 'Create it with ssh-keygen (look at its -f option).'
+    echo "No key pair at ~/.ssh/client_prod on the ops box yet. Our rule: one key per client, named after it."
+    echo 'Create it here, on the ops box (not on client-prod), with ssh-keygen (look at its -f option).'
     return 1
   fi
   if ! ssh-keygen -y -P '' -f "$KEY" >/dev/null 2>&1; then
@@ -41,7 +40,7 @@ step1() {
   fi
   blob=$(awk '{print $2; exit}' "$KEY.pub")
   if [ ! -f "$AK" ]; then
-    echo "deploy has no ~/.ssh/authorized_keys on client-prod any more. Open client-console and create it again."
+    echo "deploy has no ~/.ssh/authorized_keys on client-prod any more. Log in with the password and create it again."
     return 1
   fi
   if grep -q 'PRIVATE KEY' "$AK" 2>/dev/null; then
@@ -54,18 +53,17 @@ step1() {
       echo "Your key is in authorized_keys, but it got split or cut. A public key must be ONE whole line."
     else
       echo "client-prod doesn't know your key yet. Its list of allowed keys is deploy's ~/.ssh/authorized_keys."
-      echo 'Add the line from ~/.ssh/client_prod.pub there (use client-console).'
+      echo 'Log in with the one-time password and add the line from your ~/.ssh/client_prod.pub there.'
     fi
     return 1
   fi
-  if ! try_ssh -F /dev/null -o IdentitiesOnly=yes -i "$KEY" -p "$port" "deploy@$ip"; then
-    if loose /home/deploy || loose /home/deploy/.ssh || loose "$AK" \
-      || ! owned_ok /home/deploy/.ssh || ! owned_ok "$AK"; then
-      echo 'Your key is in authorized_keys, but client-prod still refuses it.'
-      echo "Your ssh never says why. The server does: open client-console and read the end of /var/log/auth.log."
+  if ! try_ssh -F /dev/null -o IdentitiesOnly=yes -o PasswordAuthentication=no -i "$KEY" -p "$port" "deploy@$ip"; then
+    if loose /home/deploy/.ssh || loose "$AK"; then
+      echo "Your key is in authorized_keys, but client-prod ignores it: other users can write to deploy's .ssh."
+      echo 'On client-prod, run: chmod 700 ~/.ssh && chmod 600 ~/.ssh/authorized_keys'
     else
-      echo "ssh -i ~/.ssh/client_prod -p $port deploy@$ip still doesn't log in."
-      echo "Read the newest lines of /var/log/auth.log in client-console: the server says why."
+      echo "Your key is in authorized_keys, but ssh -i ~/.ssh/client_prod -p $port deploy@$ip still doesn't log in."
+      echo 'Run it yourself and read the error.'
     fi
     return 1
   fi

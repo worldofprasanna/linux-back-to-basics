@@ -44,7 +44,7 @@ Every flag is unique to your handle, so you can't copy a friend's. 😉
 | 6 | systemd services (`systemctl`, `journalctl`) | The API died at 2 AM. Make systemd run it and bring it back |
 | 7 | DNS & networking (`curl`, `dig`, `/etc/hosts`, `/etc/resolv.conf`) | The payment gateway moved, but our server can't find it |
 | 8 | The shell (`.bash_profile`, `.bashrc`, `history`, `alias`, `PATH`) | Learn your shell before you get the client's VM |
-| 9 | SSH keys (`ssh-keygen`, `authorized_keys`, `chmod`, `~/.ssh/config`) | Get into the client's VM with your own key, then make `ssh client-prod` just work |
+| 9 | SSH keys (`ssh-keygen`, `authorized_keys`, `~/.ssh/config`) | Get into the client's VM with your own key, then make `ssh client-prod` just work |
 | 10 | Disk usage (`df`, `du`) | Production is down: disk full. Clean it up |
 
 Labs open in order. Each one is built to take 15–20 minutes.

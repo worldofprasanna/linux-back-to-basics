@@ -1,6 +1,6 @@
 {
   "title": "Day 9: Keys to the Client's VM (ssh-keygen, authorized_keys, ~/.ssh/config)",
-  "description": "You finally get the client's production VM. Passwords are switched off and Ravi had the only key. Add your own key, find out why the server still refuses it, then make ssh client-prod just work.",
+  "description": "You finally get the client's production VM. Ravi had the only key. Make your own key pair, use a one-time password to add it to authorized_keys, then make ssh client-prod just work.",
   "details": {
     "intro": {
       "text": "intro.md",
