@@ -76,7 +76,7 @@
           <li><button class="unit locked" type="button" data-story="story-6" data-launch="2026-12-16T18:00:00+05:30" disabled><i class="led"></i><span class="u-day">D06</span><span class="u-icon" aria-hidden="true">⚙️</span><span class="u-name">The API died at 2 AM</span><span class="u-go" aria-hidden="true">Play →</span></button></li>
           <li><button class="unit locked" type="button" data-story="story-7" data-launch="2026-12-18T18:00:00+05:30" disabled><i class="led"></i><span class="u-day">D07</span><span class="u-icon" aria-hidden="true">📒</span><span class="u-name">The payment gateway moved</span><span class="u-go" aria-hidden="true">Play →</span></button></li>
           <li><button class="unit locked" type="button" data-story="story-8" data-launch="2026-12-21T18:00:00+05:30" disabled><i class="led"></i><span class="u-day">D08</span><span class="u-icon" aria-hidden="true">🐚</span><span class="u-name">Learn your shell first</span><span class="u-go" aria-hidden="true">Play →</span></button></li>
-          <li class="unit locked"><i class="led"></i><span class="u-day">D09</span><span class="u-icon" aria-hidden="true">🗝️</span><span class="u-name">SSH keys</span></li>
+          <li><button class="unit locked" type="button" data-story="story-9" data-launch="2026-12-23T18:00:00+05:30" disabled><i class="led"></i><span class="u-day">D09</span><span class="u-icon" aria-hidden="true">🗝️</span><span class="u-name">Keys to the client's VM</span><span class="u-go" aria-hidden="true">Play →</span></button></li>
           <li class="unit locked finale"><i class="led"></i><span class="u-day">D10</span><span class="u-icon" aria-hidden="true">💾</span><span class="u-name">Disk usage</span><em>Finale</em></li>
         </ol>
       </div>
@@ -348,6 +348,31 @@
         <div class="story-actions">
           <a class="btn grad" href="https://instagram.com/devops_with_prasanna" target="_blank" rel="noopener">Watch the Reel</a>
           <a class="btn ghost" href="https://killercoda.com/devopswithprasanna/scenario/day08-shell" target="_blank" rel="noopener">Start the lab on Linux environment</a>
+        </div>
+      </footer>
+    </div>
+  </dialog>
+
+  <dialog class="story" id="story-9" aria-labelledby="story-9-title">
+    <div class="story-in">
+      <header class="story-head">
+        <span class="story-emoji" aria-hidden="true">🗝️</span>
+        <p class="kicker">Day 9 · SSH keys</p>
+        <h2 id="story-9-title">Keys to the client's VM</h2>
+        <form method="dialog"><button class="story-x" aria-label="Close">✕</button></form>
+      </header>
+      <div class="story-body">
+        <p>Day 9. You learned your shell, so you get our client FreshKart's production VM, client-prod. Passwords are switched off there: SSH keys only. Ravi had the only key, and he has left.</p>
+        <div class="chat"><p class="msg-meta">📱 10:10 AM · Your lead</p><p class="msg them">Meera at FreshKart opened a web console for you, once. Put your key on client-prod, take Ravi's off, and make <code>ssh client-prod</code> work. Every runbook we have starts with it.</p></div>
+        <p>A server lets you in when your public key is a line in <code>authorized_keys</code>. But sshd is picky: if it doesn't like how that file is set up, it quietly ignores it, and your terminal only says "Permission denied". Ravi also left you his ssh settings, and one of them gets in your way.</p>
+        <div class="mission"><b>🎯 Your mission</b><p>Make your own key, get it accepted on client-prod (find out why it's refused first), remove Ravi's key, then set up <code>~/.ssh/config</code> so <code>ssh client-prod</code> is all you type.</p></div>
+        <div class="tools"><b>🧰 You'll use</b><div><code>ssh-keygen</code><code>authorized_keys</code><code>chmod</code><code>/var/log/auth.log</code><code>~/.ssh/config</code><code>ssh -G</code></div></div>
+      </div>
+      <footer class="story-foot">
+        <p>Watch the Day 9 Reel, then solve the lab and DM your flag.</p>
+        <div class="story-actions">
+          <a class="btn grad" href="https://instagram.com/devops_with_prasanna" target="_blank" rel="noopener">Watch the Reel</a>
+          <a class="btn ghost" href="https://killercoda.com/devopswithprasanna/scenario/day09-ssh" target="_blank" rel="noopener">Start the lab on Linux environment</a>
         </div>
       </footer>
     </div>
