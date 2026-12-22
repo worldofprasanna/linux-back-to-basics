@@ -1,0 +1,43 @@
+{
+  "title": "Day 9: Keys to the Client's VM (ssh-keygen, authorized_keys, ~/.ssh/config)",
+  "description": "You finally get the client's production VM. Passwords are switched off and Ravi had the only key. Add your own key, find out why the server still refuses it, then make ssh client-prod just work.",
+  "details": {
+    "intro": {
+      "text": "intro.md",
+      "foreground": "foreground.sh",
+      "background": "background.sh"
+    },
+    "steps": [
+      {
+        "title": "Get in with your own key",
+        "text": "step1/text.md",
+        "verify": "step1/verify.sh"
+      },
+      {
+        "title": "One word: ssh client-prod",
+        "text": "step2/text.md",
+        "verify": "step2/verify.sh"
+      }
+    ],
+    "finish": {
+      "text": "finish.md"
+    },
+    "assets": {
+      "host01": [
+        {
+          "file": "getflag.sh",
+          "target": "/root/.b2b/",
+          "chmod": "+x"
+        },
+        {
+          "file": "check.sh",
+          "target": "/root/.b2b/",
+          "chmod": "+x"
+        }
+      ]
+    }
+  },
+  "backend": {
+    "imageid": "ubuntu"
+  }
+}
