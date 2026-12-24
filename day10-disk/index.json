@@ -1,0 +1,48 @@
+{
+  "title": "Day 10: Production Is Down (disk full, logrotate, systemd timer)",
+  "description": "The finale. Old logs filled the disk and took the StartupX app down. Free the space, set up log rotation so the app follows the new file, and schedule it daily at 10 AM.",
+  "details": {
+    "intro": {
+      "text": "intro.md",
+      "foreground": "foreground.sh",
+      "background": "background.sh"
+    },
+    "steps": [
+      {
+        "title": "Put out the fire",
+        "text": "step1/text.md",
+        "verify": "step1/verify.sh"
+      },
+      {
+        "title": "Rotate the logs",
+        "text": "step2/text.md",
+        "verify": "step2/verify.sh"
+      },
+      {
+        "title": "Every day at 10 AM",
+        "text": "step3/text.md",
+        "verify": "step3/verify.sh"
+      }
+    ],
+    "finish": {
+      "text": "finish.md"
+    },
+    "assets": {
+      "host01": [
+        {
+          "file": "getflag.sh",
+          "target": "/root/.b2b/",
+          "chmod": "+x"
+        },
+        {
+          "file": "check.sh",
+          "target": "/root/.b2b/",
+          "chmod": "+x"
+        }
+      ]
+    }
+  },
+  "backend": {
+    "imageid": "ubuntu"
+  }
+}
