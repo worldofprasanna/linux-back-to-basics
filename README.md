@@ -90,7 +90,7 @@ Repo layout:
 ├── common/getflag.sh        # installed into every lab as /usr/local/bin/getflag
 ├── tools/                   # flag library and checks
 ├── worker/                  # Cloudflare Worker: DM webhook + live leaderboard
-├── docs/                    # GitHub Pages leaderboard site
+├── docs/                    # leaderboard site (Cloudflare Pages)
 └── CLAUDE.md                # build instructions for coding agents
 ```
 

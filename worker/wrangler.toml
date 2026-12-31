@@ -3,7 +3,7 @@ main = "src/index.js"
 compatibility_date = "2025-11-01"
 workers_dev = false
 
-# Only these two paths go to the Worker; everything else stays on GitHub Pages.
+# Only these two paths go to the Worker; everything else is served by Cloudflare Pages.
 # Needs the "back-to-basics" DNS record to be proxied (orange cloud).
 routes = [
   { pattern = "back-to-basics.ezyinfra.dev/linux-leaderboard/webhook", zone_name = "ezyinfra.dev" },
