@@ -21,7 +21,7 @@ export default {
       return webhook(request, env);
     }
     if (pathname === "/linux-leaderboard/leaderboard.json") return leaderboardJson(request, env, ctx);
-    return fetch(request); // anything else: pass through to GitHub Pages
+    return fetch(request); // anything else: pass through to Cloudflare Pages
   },
 };
 

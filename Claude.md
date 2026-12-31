@@ -7,7 +7,7 @@ A public GitHub repo containing:
 1. **10 Killercoda scenarios** (one per day). Each one starts a real Ubuntu server, silently **breaks it or hides something** in it, and asks a beginner to fix or find it using that day's commands.
 2. **A flag system.** After solving, the learner runs `getflag`, which re-checks the solution and prints a flag unique to their Instagram handle.
 3. **Tools** for the owner (Prasanna) to validate DMed flags and build the leaderboard.
-4. **A static leaderboard site** (GitHub Pages, `docs/` folder) showing the top 10 players (everyone who submits is shown unless they send `HIDE`).
+4. **A static leaderboard site** (Cloudflare Pages, `docs/` folder) showing the top 10 players (everyone who submits is shown unless they send `HIDE`).
 
 The audience is **absolute beginners** on Instagram. The labs should make them *think*, not just copy commands, but every lab must be solvable using only what that day's Reel teaches, plus earlier days.
 
@@ -66,7 +66,7 @@ Read `README.md` for the player-facing view.
 │   ├── schema.sql
 │   ├── src/{index,flag,leaderboard}.js
 │   └── test/worker.test.mjs   # node --test, no dependencies
-├── docs/                      # GitHub Pages (CNAME = back-to-basics.ezyinfra.dev; site served at /linux-leaderboard)
+├── docs/                      # Cloudflare Pages build output (site served at /linux-leaderboard)
 │   ├── CNAME
 │   └── linux-leaderboard/     # the site; fetch leaderboard.json with a relative path
 │       ├── index.html
@@ -176,7 +176,7 @@ Submissions arrive automatically: Instagram DM → Prasanna's DM app → webhook
   - the Finishers' Wall
 - Polls `leaderboard.json` every 10 s (paused while the tab is hidden) and animates changes, with a "Live · updated hh:mm:ss" indicator.
 - Light look: white background, colourful gradient hero, soft animated background, cards with subtle motion (respects `prefers-reduced-motion`). Mobile-first (most visitors come from Instagram). Footer links to `@devops_with_prasanna` with a short privacy note.
-- Enable via GitHub Pages → "Deploy from branch: main /docs".
+- Deployed by Cloudflare Pages on every push to `master`: no build command, build output directory `docs`.
 
 ---
 
